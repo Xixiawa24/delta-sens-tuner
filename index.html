@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05090a">
+<meta name="color-scheme" content="dark">
+<title>三角洲行动 · 灵敏度调校台</title>
+<style>
+:root{
+  --bg:#05090a; --panel:#0c1416; --panel2:#101a1c;
+  --line:#1a2a2d; --line2:#24393d;
+  --txt:#e6f0ec; --mut:#90a59f; --dim:#647a75;
+  --acc:#5ffbb4; --accdim:rgba(95,251,180,.14);
+  --amber:#ffc857; --red:#ff6b5e; --blue:#63c9ff;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+[hidden]{display:none !important;}
+html,body{margin:0; padding:0;}
+html{background:var(--bg); color-scheme:dark;}
+body{
+  color:var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif;
+  font-size:15px; line-height:1.45;
+  min-height:100dvh;
+  background:
+    radial-gradient(900px 460px at 88% -8%, rgba(95,251,180,.11), transparent 60%),
+    radial-gradient(700px 380px at -12% 32%, rgba(99,201,255,.05), transparent 60%),
+    var(--bg);
+  overscroll-behavior-y:contain;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(95,251,180,.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(95,251,180,.032) 1px, transparent 1px);
+  background-size:26px 26px;
+}
+#app{position:relative; z-index:1; max-width:520px; margin:0 auto; padding-bottom:calc(80px + env(safe-area-inset-bottom));}
+
+/* ---------- header ---------- */
+#top{
+  position:sticky; top:0; z-index:30;
+  padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+  background:linear-gradient(180deg, rgba(5,9,10,.97) 72%, rgba(5,9,10,.80));
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(26,42,45,.7);
+}
+.brandrow{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+.blogo{width:22px; height:22px; color:var(--acc); flex:none;}
+.btxt{display:flex; align-items:baseline; gap:6px; flex:1; min-width:0;}
+.btxt b{font-size:15px; letter-spacing:.04em;}
+.btxt span{font-size:11.5px; color:var(--dim); letter-spacing:.08em;}
+.hchip{
+  font-size:11px; font-family:var(--mono); color:var(--dim);
+  border:1px solid var(--line); border-radius:999px; padding:2px 9px; white-space:nowrap;
+}
+.hchip.on{color:var(--acc); border-color:rgba(95,251,180,.4); background:rgba(95,251,180,.08);}
+.seg{display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#080f11; border:1px solid var(--line); border-radius:13px; padding:4px;}
+.seg button{
+  border:0; background:transparent; color:var(--mut); font:inherit; padding:6px 4px;
+  border-radius:9px; display:flex; flex-direction:column; align-items:center; line-height:1.25;
+}
+.seg button b{font-size:14px; font-weight:600;}
+.seg button span{font-size:10px; letter-spacing:.06em; color:var(--dim);}
+.seg button.on{background:linear-gradient(180deg, rgba(95,251,180,.20), rgba(95,251,180,.07)); color:var(--acc); box-shadow:inset 0 0 0 1px rgba(95,251,180,.38);}
+.seg button.on span{color:rgba(95,251,180,.62);}
+
+/* ---------- layout ---------- */
+main{padding:12px 14px 4px;}
+.tab{display:none;}
+.tab.on{display:block;}
+.card{
+  background:linear-gradient(180deg, rgba(16,26,28,.92), rgba(11,19,21,.92));
+  border:1px solid var(--line); border-radius:16px;
+  padding:12px; margin-bottom:10px;
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+.kicker{font-size:11px; letter-spacing:.14em; color:var(--dim); margin-bottom:7px; display:flex; align-items:center; gap:7px;}
+.kicker::before{content:''; width:6px; height:6px; background:var(--acc); box-shadow:0 0 8px rgba(95,251,180,.8); transform:rotate(45deg); display:inline-block;}
+.chip{font-size:11px; font-family:var(--mono); color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:2px 9px;}
+.chip.on{color:var(--acc); border-color:rgba(95,251,180,.35);}
+.footnote{font-size:11.5px; color:var(--dim); line-height:1.6; margin:10px 2px 4px;}
+.tabhead h2{margin:4px 0 2px; font-size:18px; letter-spacing:.02em;}
+.tabhead p{margin:0 0 10px; font-size:12px; color:var(--dim);}
+
+/* ---------- buttons ---------- */
+button{font-family:inherit; cursor:pointer; touch-action:manipulation;}
+.btn-primary{
+  background:linear-gradient(180deg, #6effc2, #3ee69c); border:0; color:#03130c;
+  border-radius:12px; padding:12px 16px; font-weight:800; font-size:15px;
+  box-shadow:0 6px 22px rgba(62,230,156,.22);
+}
+.btn-primary:active{transform:translateY(1px);}
+.btn-plain{background:#0c1618; border:1px solid var(--line2); color:var(--txt); border-radius:11px; padding:10px 13px; font-size:13.5px;}
+.btn-ghost{background:rgba(95,251,180,.08); border:1px solid rgba(95,251,180,.32); color:var(--acc); border-radius:11px; padding:10px 13px; font-size:13.5px; font-weight:600;}
+.btn-danger{background:linear-gradient(180deg,#ff7c70,#e9504a); border:0; color:#1c0402; border-radius:12px; padding:12px 16px; font-weight:800; font-size:15px;}
+.wide{width:100%;}
+
+/* ---------- test tab ---------- */
+.selwrap{position:relative;}
+.selwrap::after{
+  content:''; position:absolute; right:14px; top:50%; width:8px; height:8px;
+  border-right:1.5px solid var(--mut); border-bottom:1.5px solid var(--mut);
+  transform:translateY(-70%) rotate(45deg); pointer-events:none;
+}
+#targetSel{
+  width:100%; appearance:none; -webkit-appearance:none;
+  background:#091214; color:var(--txt); border:1px solid var(--line2); border-radius:11px;
+  padding:11px 30px 11px 12px; font:inherit; font-size:16px;
+}
+.targetval{display:flex; align-items:center; justify-content:space-between; margin-top:10px;}
+.tvlab{font-size:11px; letter-spacing:.14em; color:var(--dim);}
+.tvnum{font-family:var(--mono); font-size:36px; font-weight:800; color:var(--acc); line-height:1.05;}
+.tvbtns{display:flex; gap:8px;}
+.tvbtns button{width:48px; height:48px; border-radius:12px; background:#0c1618; border:1px solid var(--line2); color:var(--txt); font-size:24px; line-height:1;}
+.tvnote{font-size:11.5px; color:var(--dim); margin-top:6px;}
+
+.gyrobar{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.gyrobar .kicker{margin-bottom:3px;}
+.gyrostatus{font-size:13px; color:var(--mut);}
+
+.arenahead{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.areaname{font-size:13px; font-weight:700; color:#cfe0db;}
+.arenatime{font-family:var(--mono); font-size:13px; color:var(--acc);}
+.canvaswrap{position:relative; border-radius:12px; overflow:hidden; border:1px solid var(--line2); background:#060c0d;}
+#arena{display:block; width:100%; height:clamp(240px, 42dvh, 330px); touch-action:none; user-select:none; -webkit-user-select:none;}
+.arena-idle{
+  position:absolute; left:10px; right:10px; bottom:10px;
+  display:flex; flex-direction:column; align-items:flex-start; text-align:left;
+  padding:9px 11px; border-radius:11px;
+  background:rgba(4,10,11,.76); border:1px solid rgba(95,251,180,.18);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  pointer-events:none;
+}
+.ai-main{font-size:14px; font-weight:700; color:rgba(230,240,236,.95);}
+.ai-sub{font-size:12px; color:var(--mut); margin-top:3px;}
+.arena-count{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:84px; font-weight:800; color:var(--acc); text-shadow:0 0 34px rgba(95,251,180,.65); pointer-events:none;}
+.arena-prog{position:absolute; left:0; top:0; height:2px; width:0; background:var(--acc); box-shadow:0 0 10px rgba(95,251,180,.9); pointer-events:none;}
+.arenarow{display:flex; gap:8px; align-items:stretch; margin-top:10px;}
+.speedseg{display:flex; background:#091214; border:1px solid var(--line); border-radius:11px; padding:3px; gap:2px;}
+.speedseg button{background:transparent; border:0; color:var(--mut); font:inherit; font-size:12.5px; padding:6px 10px; border-radius:8px;}
+.speedseg button.on{background:rgba(95,251,180,.15); color:var(--acc);}
+#runBtn{flex:1;}
+
+#resultCard, #suggestCard{scroll-margin-top:104px; scroll-margin-bottom:104px;}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:2px 0 8px;}
+.stat{background:#091214; border:1px solid var(--line); border-radius:10px; padding:8px 2px; text-align:center;}
+.stat b{display:block; font-family:var(--mono); font-size:18px; font-weight:700; color:#dff5ee;}
+.stat span{font-size:10.5px; color:var(--dim);}
+.verdict{font-size:13px; line-height:1.55; padding:9px 11px; border-radius:10px; background:rgba(95,251,180,.07); border-left:2px solid var(--acc); color:#d8ebe5;}
+.verdict.slow{border-left-color:var(--amber); background:rgba(255,200,87,.07);}
+.verdict.fast{border-left-color:var(--blue); background:rgba(99,201,255,.07);}
+.verdict.mid{border-left-color:var(--dim); background:rgba(138,160,154,.07);}
+.fbhead{font-size:12px; color:var(--mut); margin:12px 0 6px; letter-spacing:.05em;}
+.fbbtns{display:grid; grid-template-columns:repeat(5,1fr); gap:5px;}
+.fbbtns button{padding:12px 0; border-radius:10px; border:1px solid var(--line2); background:#0b1416; color:var(--txt); font-size:13px;}
+.fbbtns button.on{background:rgba(95,251,180,.16); border-color:rgba(95,251,180,.55); color:var(--acc); font-weight:700;}
+.fbnote{font-size:11px; color:var(--dim); margin-top:6px;}
+
+.sugline{display:flex; align-items:baseline; gap:9px; font-family:var(--mono); flex-wrap:wrap;}
+.sugfrom{font-size:22px; color:var(--mut); text-decoration:line-through; text-decoration-color:rgba(138,160,154,.6);}
+.sugarrow{font-size:18px; color:var(--dim);}
+.sugto{font-size:36px; font-weight:800; color:var(--acc); line-height:1;}
+.sugpct{font-size:14px; color:var(--amber); font-weight:700;}
+.sugsub{font-size:12.5px; color:var(--mut); margin-top:8px;}
+.sugkeep{font-size:16px; color:var(--txt);}
+.sugkeep b{font-family:var(--mono); font-size:30px; color:var(--acc);}
+.sugwhy{list-style:none; margin:9px 0 2px; padding:0; font-size:12.5px; color:var(--mut); line-height:1.7;}
+.sugwhy li::before{content:'›'; color:var(--acc); margin-right:6px;}
+.sugacts{display:flex; gap:8px; margin-top:11px;}
+.sugacts .btn-primary{flex:1; padding:12px 10px;}
+.sugacts .btn-plain{flex:none;}
+.logrow{display:flex; justify-content:space-between; font-size:12.5px; padding:5px 0; border-top:1px dashed rgba(26,42,45,.9);}
+.logrow:first-child{border-top:0;}
+.logv{font-family:var(--mono); color:var(--mut);}
+.logv b{color:var(--acc);}
+
+/* ---------- values tab ---------- */
+details.group{margin-bottom:10px; border:1px solid var(--line); border-radius:14px; background:rgba(11,19,21,.82); overflow:hidden;}
+details.group>summary{list-style:none; cursor:pointer; padding:12px 13px; display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:14px;}
+details.group>summary::-webkit-details-marker{display:none;}
+.gsum{display:flex; align-items:center; gap:8px;}
+.gcount{font-size:11px; color:var(--dim); font-weight:400;}
+.gchev{width:11px; height:8px; color:var(--dim); transition:transform .15s;}
+details[open]>summary .gchev{transform:rotate(180deg);}
+.gbody{padding:0 12px 4px;}
+.row{padding:10px 0; border-top:1px dashed rgba(26,42,45,.9);}
+.rowtop{display:flex; align-items:center; gap:7px;}
+.rname{flex:1; font-size:13.5px; color:#cfe0db; min-width:0;}
+.rval{
+  width:64px; text-align:right; background:#081012; border:1px solid var(--line2); border-radius:8px;
+  color:var(--acc); font-family:var(--mono); font-size:16px; font-weight:700; padding:5px 6px;
+  -moz-appearance:textfield;
+}
+.rval::-webkit-outer-spin-button, .rval::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+.rtebtn{background:rgba(99,201,255,.10); color:var(--blue); border:1px solid rgba(99,201,255,.35); border-radius:8px; font-size:12px; padding:6px 9px; flex:none;}
+.rowctl{display:flex; align-items:center; gap:8px; margin-top:6px;}
+.rminus,.rplus{width:44px; height:44px; flex:none; border-radius:11px; background:#0c1618; border:1px solid var(--line2); color:var(--txt); font-size:20px; line-height:1;}
+.rrange{flex:1; min-width:0; -webkit-appearance:none; appearance:none; height:44px; background:transparent; margin:0;}
+.rrange::-webkit-slider-runnable-track{height:6px; border-radius:3px; background:linear-gradient(90deg, var(--acc) 0 var(--p,0%), #1b2c2f var(--p,0%) 100%);}
+.rrange::-webkit-slider-thumb{-webkit-appearance:none; width:26px; height:26px; margin-top:-10px; border-radius:50%; background:#eafff6; border:4px solid #2fd494; box-shadow:0 0 0 4px rgba(95,251,180,.14);}
+.rrange::-moz-range-track{height:6px; border-radius:3px; background:#1b2c2f;}
+.rrange::-moz-range-progress{height:6px; border-radius:3px; background:var(--acc);}
+.rrange::-moz-range-thumb{width:20px; height:20px; border-radius:50%; background:#eafff6; border:4px solid #2fd494;}
+.modeseg{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;}
+.modeseg button{padding:12px; border-radius:10px; border:1px solid var(--line2); background:#0b1416; color:var(--mut); font-size:13.5px;}
+.modeseg button.on{border-color:rgba(95,251,180,.5); background:rgba(95,251,180,.12); color:var(--acc); font-weight:700;}
+
+/* ---------- presets tab ---------- */
+.curline{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+.curlab{font-size:13px; color:var(--mut);}
+.btnrow2{display:flex; gap:8px;}
+.btnrow2 button{flex:1;}
+.btn-ghost.wide{margin-top:8px;}
+.chgbox{margin-top:10px; border-top:1px dashed rgba(26,42,45,.9); padding-top:8px;}
+.chgbox summary{font-size:12.5px; color:var(--mut); cursor:pointer;}
+.chglist{margin-top:6px;}
+.chgrow{display:flex; justify-content:space-between; gap:8px; font-size:12.5px; padding:4px 0;}
+.chgname{color:#bcd2cc;}
+.chgval{font-family:var(--mono); color:var(--mut); white-space:nowrap;}
+.chgval .a{color:var(--dim); text-decoration:line-through;}
+.chgval b{color:var(--acc);}
+.chgempty{font-size:12.5px; color:var(--dim); padding:6px 0;}
+.sechead{display:flex; justify-content:space-between; align-items:baseline; margin:16px 2px 8px;}
+.sechead span:first-child{font-size:15px; font-weight:700;}
+.secnote{font-size:11px; color:var(--dim);}
+.pcard{border:1px solid var(--line); border-radius:14px; background:linear-gradient(180deg, rgba(16,26,28,.92), rgba(11,19,21,.92)); padding:11px 12px; margin-bottom:9px;}
+.pchead{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.pcname{font-weight:700; font-size:15px;}
+.basetag{font-style:normal; font-size:10px; color:var(--amber); border:1px solid rgba(255,200,87,.4); border-radius:5px; padding:0 4px; margin-left:6px; vertical-align:2px;}
+.pctime{font-size:11px; color:var(--dim); font-family:var(--mono); white-space:nowrap;}
+.pcmeta{font-size:12px; color:var(--mut); margin:3px 0 9px;}
+.pcacts{display:flex; gap:6px; flex-wrap:wrap;}
+.pcacts button{font-size:12.5px; padding:8px 11px; border-radius:9px; border:1px solid var(--line2); background:#0b1416; color:var(--txt);}
+.pcacts button.use{border-color:rgba(95,251,180,.45); color:var(--acc); background:rgba(95,251,180,.1); font-weight:600;}
+.pcacts button.del{color:#ff938a; border-color:rgba(255,107,94,.32);}
+.cmpsel{display:flex; align-items:center; gap:7px; margin-bottom:9px;}
+.cmpsel select{flex:1; min-width:0; appearance:none; -webkit-appearance:none; background:#091214; color:var(--txt); border:1px solid var(--line2); border-radius:10px; padding:9px 8px; font:inherit; font-size:13.5px;}
+.cmpvs{font-family:var(--mono); font-size:11px; color:var(--dim);}
+.cmpsum{font-size:11.5px; color:var(--dim); margin:2px 0 5px;}
+.cmprow{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-top:1px dashed rgba(26,42,45,.9);}
+.cmpname{font-size:13px; color:#cfe0db; display:flex; align-items:center; gap:6px; min-width:0;}
+.cmpboard{font-style:normal; font-size:10px; color:var(--dim); border:1px solid var(--line); border-radius:4px; padding:0 4px;}
+.cmpvals{font-family:var(--mono); font-size:13px; white-space:nowrap; color:var(--mut);}
+.cmpvals .a{color:var(--dim);}
+.cmpvals b{color:var(--txt); font-weight:700;}
+.cmpvals .sepa{color:var(--dim); margin:0 4px;}
+.cmpd{font-style:normal; margin-left:6px; font-size:11.5px;}
+.cmpd.up{color:var(--amber);}
+.cmpd.down{color:var(--blue);}
+
+/* ---------- tabbar ---------- */
+#tabbar{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  max-width:520px; margin:0 auto;
+  display:grid; grid-template-columns:repeat(3,1fr);
+  background:rgba(5,10,11,.95);
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+#tabbar button{border:0; background:transparent; color:var(--dim); font:inherit; font-size:11px; padding:8px 0 9px; display:flex; flex-direction:column; align-items:center; gap:3px;}
+#tabbar button.on{color:var(--acc);}
+#tabbar svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
+
+/* ---------- toast / modal ---------- */
+#toast{
+  position:fixed; left:50%; bottom:calc(88px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(10px);
+  background:#e9fff6; color:#06241a; font-size:13px; font-weight:700;
+  padding:8px 15px; border-radius:20px; opacity:0; pointer-events:none;
+  transition:opacity .2s, transform .2s; z-index:60; max-width:86vw; text-align:center;
+}
+#toast.on{opacity:1; transform:translateX(-50%) translateY(0);}
+.modal{position:fixed; inset:0; z-index:70; display:flex; align-items:flex-end; justify-content:center;}
+.modal-bg{position:absolute; inset:0; background:rgba(2,6,7,.72); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);}
+.modal-card{position:relative; width:100%; max-width:520px; background:#0e181a; border-top:1px solid var(--line2); border-radius:18px 18px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom));}
+.modaltitle{font-weight:800; font-size:16px; margin-bottom:9px;}
+.modaltext{font-size:13px; color:var(--mut); margin:0 0 10px; line-height:1.6;}
+.modal-input{width:100%; background:#081012; border:1px solid var(--line2); border-radius:10px; padding:12px; color:var(--txt); font:inherit; font-size:16px; margin-bottom:4px;}
+.modal-actions{display:flex; gap:8px; margin-top:14px;}
+.modal-actions button{flex:1; padding:12px; border-radius:11px; font-size:15px; font-weight:700;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header id="top">
+    <div class="brandrow">
+      <svg class="blogo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2l7 10-7 10-7-10z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M12 7v3.6M12 13.4V17M7 12h3.6M13.4 12H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <div class="btxt"><b>三角洲行动</b><span>灵敏度调校台</span></div>
+      <span class="hchip" id="headerChip">原始值</span>
+    </div>
+    <div class="seg" id="boardSeg">
+      <button type="button" data-board="swipe" class="on"><b>无陀螺仪</b><span>滑屏灵敏度</span></button>
+      <button type="button" data-board="gyro"><b>有陀螺仪</b><span>陀螺仪灵敏度</span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 调校 ==================== -->
+    <section id="tab-test" class="tab on">
+      <div class="card" id="targetCard">
+        <div class="kicker">调校对象</div>
+        <div class="selwrap"><select id="targetSel" aria-label="调校对象"></select></div>
+        <div class="targetval">
+          <div>
+            <div class="tvlab">当前值</div>
+            <div class="tvnum" id="tvNum">136</div>
+          </div>
+          <div class="tvbtns">
+            <button type="button" id="tvMinus" aria-label="减一">−</button>
+            <button type="button" id="tvPlus" aria-label="加一">+</button>
+          </div>
+        </div>
+        <div class="tvnote" id="tvNote">测 15 秒 → 选手感 → 出建议值</div>
+      </div>
+
+      <div class="card gyrobar" id="gyroBar" hidden>
+        <div>
+          <div class="kicker">陀螺仪输入</div>
+          <div class="gyrostatus" id="gyroStatus">未启用 · 用触摸拖动代替</div>
+        </div>
+        <button type="button" class="btn-ghost" id="gyroBtn">启用手机陀螺仪</button>
+      </div>
+
+      <div class="card">
+        <div class="arenahead">
+          <span class="areaname" id="arenaName">总滑屏灵敏度</span>
+          <span class="arenatime" id="arenaTime">15.0s</span>
+        </div>
+        <div class="canvaswrap">
+          <canvas id="arena"></canvas>
+          <div class="arena-prog" id="arenaProg"></div>
+          <div class="arena-idle" id="arenaIdle">
+            <div class="ai-main" id="arenaIdleMain">按住屏幕拖动准星</div>
+            <div class="ai-sub" id="arenaIdleSub">跟住移动靶 15 秒</div>
+          </div>
+          <div class="arena-count" id="arenaCount" hidden>3</div>
+        </div>
+        <div class="arenarow">
+          <div class="speedseg" id="speedSeg">
+            <button type="button" data-speed="slow">慢</button>
+            <button type="button" data-speed="std" class="on">标准</button>
+            <button type="button" data-speed="fast">快</button>
+          </div>
+          <button type="button" id="runBtn" class="btn-primary">开始测试</button>
+        </div>
+      </div>
+
+      <div class="card" id="resultCard" hidden>
+        <div class="kicker">测试结果</div>
+        <div class="stats">
+          <div class="stat"><b id="stOn">0%</b><span>在靶率</span></div>
+          <div class="stat"><b id="stErr">0°</b><span>平均偏差</span></div>
+          <div class="stat"><b id="stLag">—</b><span>滞后</span></div>
+          <div class="stat"><b id="stOver">0</b><span>过冲</span></div>
+        </div>
+        <div class="verdict mid" id="verdict"></div>
+        <div class="fbhead">你的手感反馈</div>
+        <div class="fbbtns" id="fbBtns">
+          <button type="button" data-fb="tooSlow">太慢</button>
+          <button type="button" data-fb="slow">偏慢</button>
+          <button type="button" data-fb="ok">刚好</button>
+          <button type="button" data-fb="fast">偏快</button>
+          <button type="button" data-fb="tooFast">太快</button>
+        </div>
+        <div class="fbnote">太慢 ＝ 跟不上靶　太快 ＝ 发飘 / 冲过头</div>
+      </div>
+
+      <div class="card" id="suggestCard" hidden></div>
+
+      <div class="card" id="logCard" hidden>
+        <div class="kicker">本次调校记录</div>
+        <div id="logList"></div>
+      </div>
+
+      <p class="footnote">建议值按经验规则估算：手感反馈 ±6% / ±12%，跟枪数据再 ±4%，每次最多 ±16%。仅供调校参考，以游戏内实测为准。</p>
+    </section>
+
+    <!-- ==================== 数值 ==================== -->
+    <section id="tab-values" class="tab">
+      <div class="tabhead">
+        <h2 id="valuesTitle">滑屏灵敏度 · 全部数值</h2>
+        <p>与游戏设置页逐项对应 · 点「测」直接进入手感测试</p>
+      </div>
+      <div id="valuesBody"></div>
+    </section>
+
+    <!-- ==================== 方案 ==================== -->
+    <section id="tab-presets" class="tab">
+      <div class="card">
+        <div class="kicker">当前数值</div>
+        <div class="curline"><span class="curlab">工作区</span><span class="chip" id="curChip">未改动</span></div>
+        <div class="btnrow2">
+          <button type="button" class="btn-primary" id="savePresetBtn">保存为新方案</button>
+          <button type="button" class="btn-plain" id="resetWorkBtn">恢复初始值</button>
+        </div>
+        <button type="button" class="btn-ghost wide" id="copyWorkBtn">复制全部数值（照抄用）</button>
+        <details class="chgbox">
+          <summary>查看改动明细</summary>
+          <div class="chglist" id="chgList"></div>
+        </details>
+      </div>
+
+      <div class="sechead"><span>已保存方案</span><span class="secnote">可保存多套，点「对比」看差异</span></div>
+      <div id="presetList"></div>
+
+      <div class="card" id="cmpBox">
+        <div class="kicker">方案对比</div>
+        <div class="cmpsel">
+          <select id="cmpA" aria-label="方案 A"></select>
+          <span class="cmpvs">VS</span>
+          <select id="cmpB" aria-label="方案 B"></select>
+        </div>
+        <div id="cmpBody"></div>
+      </div>
+
+      <p class="footnote">所有数值保存在这台手机浏览器里（localStorage）；换浏览器 / 清缓存会丢，重要方案请「复制全部数值」留档。</p>
+    </section>
+  </main>
+
+  <nav id="tabbar">
+    <button type="button" data-tab="test" class="on">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+      <span>调校</span>
+    </button>
+    <button type="button" data-tab="values">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.4" fill="#05090a"/><circle cx="15" cy="12" r="2.4" fill="#05090a"/><circle cx="7" cy="18" r="2.4" fill="#05090a"/></svg>
+      <span>数值</span>
+    </button>
+    <button type="button" data-tab="presets">
+      <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-3.6-6 3.6z"/><path d="M9.5 8.5h5"/></svg>
+      <span>方案</span>
+    </button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-bg" data-mclose></div>
+    <div class="modal-card">
+      <div class="modaltitle" id="modalTitle"></div>
+      <div class="modalbody" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   基础工具
+   ============================================================ */
+const $  = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const E  = id => document.getElementById(id);
+const PI2 = Math.PI * 2, RAD = Math.PI / 180;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============================================================
+   数据：项目 / 分组（名称、顺序照游戏截图）
+   ============================================================ */
+const SCOPE_DEFS = [
+  ['reddot', '机瞄、红点、全息'],
+  ['2', '2倍镜'], ['3', '3倍镜'], ['4', '4倍镜'], ['5', '5倍镜'], ['6', '6倍镜'],
+  ['7', '7倍镜'], ['8', '8倍镜'], ['9', '9倍镜'], ['10', '10倍镜'], ['11', '11倍镜'], ['12p', '≥12倍镜']
+];
+
+const ITEMS = {};
+function def(id, o){
+  o.id = id;
+  if (o.min === undefined){ o.min = 0; o.max = 300; o.step = 1; }
+  ITEMS[id] = o;
+}
+
+/* —— 滑屏灵敏度（无陀螺仪）—— */
+def('turnMode',   {board:'swipe', name:'转向模式', type:'mode', options:['固定模式','加速模式'], def:'加速模式'});
+def('lens_accel', {board:'swipe', name:'镜头加速度值', def:81, min:0, max:100});
+def('fire_accel', {board:'swipe', name:'开火加速度值', def:68, min:0, max:100});
+def('sw_total',   {board:'swipe', name:'总滑屏灵敏度', def:136, test:{scope:'hip'}});
+def('sw_mdv',     {board:'swipe', name:'滑屏MDV', def:1.5, min:0.5, max:2.5, step:0.01});
+def('sw_v',       {board:'swipe', name:'总滑屏垂直灵敏度', def:100});
+def('sw_h',       {board:'swipe', name:'总滑屏水平灵敏度', def:100});
+def('fire_total', {board:'swipe', name:'总开火灵敏度', def:100, test:{scope:'hip', fire:true}});
+def('fire_mdv',   {board:'swipe', name:'滑屏开火MDV', def:1.5, min:0.5, max:2.5, step:0.01});
+def('fire_v',     {board:'swipe', name:'总开火垂直灵敏度', def:100});
+def('fire_h',     {board:'swipe', name:'总开火水平灵敏度', def:100});
+def('lens_turn',  {board:'swipe', name:'转向灵敏度', def:133, test:{scope:'hip'}});
+SCOPE_DEFS.forEach(([c, label]) => {
+  def('lens_' + c, {board:'swipe', name:label, def:100, test:{scope:c}});
+});
+
+/* —— 陀螺仪灵敏度 —— */
+def('g_main',     {board:'gyro', name:'陀螺仪灵敏度', def:100, test:{scope:'hip', gyro:true}});
+def('g_mdv',      {board:'gyro', name:'陀螺仪MDV', def:1.33, min:0.5, max:2.5, step:0.01});
+def('g_v',        {board:'gyro', name:'陀螺仪垂直灵敏度', def:100});
+def('g_h',        {board:'gyro', name:'陀螺仪水平灵敏度', def:100});
+def('g_fire',     {board:'gyro', name:'陀螺仪开火灵敏度', def:100, test:{scope:'hip', fire:true, gyro:true}});
+def('g_fire_mdv', {board:'gyro', name:'陀螺仪开火MDV', def:1.33, min:0.5, max:2.5, step:0.01});
+def('g_fire_v',   {board:'gyro', name:'陀螺仪开火垂直灵敏度', def:100});
+def('g_fire_h',   {board:'gyro', name:'陀螺仪开火水平灵敏度', def:100});
+def('g_lens_turn',{board:'gyro', name:'转向灵敏度', def:100, test:{scope:'hip', gyro:true}});
+SCOPE_DEFS.forEach(([c, label]) => {
+  def('g_lens_' + c, {board:'gyro', name:label, def:100, test:{scope:c, gyro:true}});
+});
+def('g_fire_turn',{board:'gyro', name:'转向灵敏度', def:100, test:{scope:'hip', fire:true, gyro:true}});
+SCOPE_DEFS.forEach(([c, label]) => {
+  def('g_fire_' + c, {board:'gyro', name:label, def:100, test:{scope:c, fire:true, gyro:true}});
+});
+
+const GROUPS = {
+  swipe: [
+    {title:'转向模式',   items:['turnMode','lens_accel','fire_accel']},
+    {title:'全局灵敏度', items:['sw_total','sw_mdv','sw_v','sw_h','fire_total','fire_mdv','fire_v','fire_h']},
+    {title:'镜头灵敏度', items:['lens_turn'].concat(SCOPE_DEFS.map(x => 'lens_' + x[0]))}
+  ],
+  gyro: [
+    {title:'基础',       items:['g_main','g_mdv','g_v','g_h','g_fire','g_fire_mdv','g_fire_v','g_fire_h']},
+    {title:'镜头灵敏度', items:['g_lens_turn'].concat(SCOPE_DEFS.map(x => 'g_lens_' + x[0]))},
+    {title:'开火灵敏度', items:['g_fire_turn'].concat(SCOPE_DEFS.map(x => 'g_fire_' + x[0]))}
+  ]
+};
+
+const TESTGROUPS = {
+  swipe: [
+    {label:'全局灵敏度', ids:['sw_total','fire_total']},
+    {label:'镜头灵敏度', ids:['lens_turn'].concat(SCOPE_DEFS.map(x => 'lens_' + x[0]))}
+  ],
+  gyro: [
+    {label:'基础',       ids:['g_main','g_fire']},
+    {label:'镜头灵敏度', ids:['g_lens_turn'].concat(SCOPE_DEFS.map(x => 'g_lens_' + x[0]))},
+    {label:'开火灵敏度', ids:['g_fire_turn'].concat(SCOPE_DEFS.map(x => 'g_fire_' + x[0]))}
+  ]
+};
+
+const BOARDS = {
+  swipe: {label:'无陀螺仪', sub:'滑屏灵敏度', defTarget:'sw_total'},
+  gyro:  {label:'有陀螺仪', sub:'陀螺仪灵敏度', defTarget:'g_main'}
+};
+
+function testableIds(board){ return TESTGROUPS[board].flatMap(g => g.ids); }
+
+/* ============================================================
+   状态 / 本地存储
+   ============================================================ */
+const KEY = 'df_sens_tuner_v1';
+const SPEEDS = {slow:0.72, std:1, fast:1.35};
+const SPEED_LABEL = {slow:'慢', std:'标准', fast:'快'};
+const state = {
+  board:'swipe', tab:'test', speed:'std',
+  target:{swipe:'sw_total', gyro:'g_main'},
+  work:null,
+  presets:null
+};
+let cmp = {a:'base', b:'work'};
+
+function clampVal(it, v){
+  v = Number(v);
+  if (!isFinite(v)) return null;
+  v = Math.max(it.min, Math.min(it.max, v));
+  v = Math.round(v / it.step) * it.step;
+  return it.step < 1 ? Math.round(v * 100) / 100 : Math.round(v);
+}
+function fmtVal(it, v){
+  if (typeof v !== 'number') return String(v);
+  return it.step < 1 ? String(Math.round(v * 100) / 100) : String(Math.round(v));
+}
+function defaults(){
+  const d = {swipe:{}, gyro:{}};
+  for (const id in ITEMS){ const it = ITEMS[id]; d[it.board][id] = it.def; }
+  return d;
+}
+function fixData(d){
+  const out = {swipe:{}, gyro:{}};
+  for (const id in ITEMS){
+    const it = ITEMS[id];
+    const raw = d && d[it.board] ? d[it.board][id] : undefined;
+    if (it.type === 'mode'){
+      out[it.board][id] = it.options.indexOf(raw) >= 0 ? raw : it.def;
+    } else {
+      const c = raw === undefined || raw === null ? null : clampVal(it, raw);
+      out[it.board][id] = c === null ? it.def : c;
+    }
+  }
+  return out;
+}
+function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+
+let saveTimer = 0;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try{
+      localStorage.setItem(KEY, JSON.stringify({
+        board: state.board, tab: state.tab, speed: state.speed,
+        target: state.target, work: state.work, presets: state.presets
+      }));
+    }catch(e){ /* 隐私模式 / file:// 可能不可用 */ }
+  }, 120);
+}
+
+function loadState(){
+  state.work = defaults();
+  state.presets = [{id:'base', name:'初始值（截图）', ts:Date.now(), data:defaults()}];
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ d = null; }
+  if (!d || typeof d !== 'object') return;
+  if (d.board === 'swipe' || d.board === 'gyro') state.board = d.board;
+  if (d.tab === 'test' || d.tab === 'values' || d.tab === 'presets') state.tab = d.tab;
+  if (SPEEDS[d.speed]) state.speed = d.speed;
+  if (d.target && typeof d.target === 'object'){
+    for (const b of ['swipe','gyro']){
+      const t = d.target[b];
+      if (t && ITEMS[t] && ITEMS[t].test && ITEMS[t].board === b) state.target[b] = t;
+    }
+  }
+  if (d.work) state.work = fixData(d.work);
+  if (Array.isArray(d.presets) && d.presets.length){
+    const ps = [];
+    d.presets.forEach(p => {
+      if (!p || typeof p !== 'object' || !p.id) return;
+      ps.push({id:String(p.id), name:String(p.name || '方案').slice(0,24), ts:Number(p.ts) || Date.now(), data:fixData(p.data)});
+    });
+    if (ps.length) state.presets = ps;
+  }
+  if (!state.presets.some(p => p.id === 'base')){
+    state.presets.unshift({id:'base', name:'初始值（截图）', ts:Date.now(), data:defaults()});
+  }
+}
+
+/* ============================================================
+   小 UI 工具
+   ============================================================ */
+let toastT = 0;
+function toast(msg){
+  const t = E('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('on'), 1900);
+}
+function closeModal(){ E('modal').hidden = true; }
+function openModal(o){
+  E('modalTitle').textContent = o.title || '';
+  const body = E('modalBody'); body.innerHTML = '';
+  let inp = null;
+  if (o.text){
+    const p = document.createElement('p'); p.className = 'modaltext'; p.textContent = o.text; body.appendChild(p);
+  }
+  if (o.input){
+    inp = document.createElement('input');
+    inp.className = 'modal-input'; inp.type = 'text';
+    inp.value = o.input.value || '';
+    inp.maxLength = o.input.maxLength || 24;
+    inp.placeholder = o.input.placeholder || '';
+    body.appendChild(inp);
+  }
+  const acts = E('modalActions'); acts.innerHTML = '';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn-plain'; cancel.textContent = '取消';
+  cancel.addEventListener('click', closeModal);
+  const ok = document.createElement('button'); ok.type = 'button'; ok.className = o.okClass || 'btn-primary'; ok.textContent = o.okText || '确定';
+  ok.addEventListener('click', () => {
+    const r = o.onOk ? o.onOk(inp ? inp.value.trim() : true) : true;
+    if (r !== false) closeModal();
+  });
+  acts.appendChild(cancel); acts.appendChild(ok);
+  E('modal').hidden = false;
+  if (inp) setTimeout(() => { try{ inp.focus(); inp.select(); }catch(e){} }, 60);
+}
+
+function fmtDate(ts){
+  const d = new Date(ts);
+  const p = n => String(n).padStart(2, '0');
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+function diffCount(a, b){
+  if (!a || !b) return 0;
+  let n = 0;
+  for (const id in ITEMS){
+    const bk = ITEMS[id].board;
+    if (a[bk][id] !== b[bk][id]) n++;
+  }
+  return n;
+}
+function dataOf(key){
+  if (key === 'work') return state.work;
+  const p = state.presets.find(x => x.id === key);
+  return p ? p.data : null;
+}
+function workDiffCount(){
+  const base = state.presets.find(p => p.id === 'base');
+  return base ? diffCount(state.work, base.data) : 0;
+}
+function updateHeaderChip(){
+  const n = workDiffCount();
+  const c = E('headerChip');
+  c.textContent = n ? ('已改 ' + n + ' 项') : '原始值';
+  c.classList.toggle('on', n > 0);
+}
+
+/* ============================================================
+   调校 tab
+   ============================================================ */
+function fillTargetSelect(){
+  const b = state.board;
+  let h = '';
+  TESTGROUPS[b].forEach(g => {
+    h += '<optgroup label="' + esc(g.label) + '">';
+    g.ids.forEach(id => { h += '<option value="' + id + '">' + esc(ITEMS[id].name) + '</option>'; });
+    h += '</optgroup>';
+  });
+  E('targetSel').innerHTML = h;
+  E('targetSel').value = state.target[b];
+}
+
+function applyBoardVisuals(){
+  $$('#boardSeg button').forEach(b => b.classList.toggle('on', b.dataset.board === state.board));
+  E('gyroBar').hidden = state.board !== 'gyro';
+  fillTargetSelect();
+}
+
+function syncTargetUI(){
+  const id = state.target[state.board], it = ITEMS[id];
+  E('tvNum').textContent = fmtVal(it, state.work[state.board][id]);
+  E('arenaName').textContent = it.name + (it.test.fire ? ' · 开火' : '');
+  E('arenaTime').textContent = '15.0s';
+  E('targetSel').value = id;
+  E('tvNote').textContent = '测 15 秒 → 选手感 → 出建议值';
+  E('arenaIdleMain').textContent = it.test.gyro ? '转动手机（或拖动屏幕）跟住移动靶' : '按住屏幕拖动准星，跟住移动靶';
+  E('arenaIdleSub').textContent = it.test.gyro
+    ? '先用「启用手机陀螺仪」；测试中可点 ± 边试边调'
+    : '15 秒 · 测试中可点上方 ± 边试边调';
+  $$('#speedSeg button').forEach(b => b.classList.toggle('on', b.dataset.speed === state.speed));
+}
+
+function switchBoard(b){
+  if (state.board === b) return;
+  state.board = b; save();
+  abortTest();
+  applyBoardVisuals();
+  syncTargetUI();
+  renderValues();
+  drawIdle();
+  window.scrollTo(0, 0);
+}
+
+function setTarget(id){
+  const it = ITEMS[id];
+  if (!it || !it.test) return;
+  if (state.board !== it.board){
+    state.board = it.board; save();
+    abortTest();
+    applyBoardVisuals();
+    renderValues();
+  } else {
+    abortTest();
+  }
+  state.target[state.board] = id; save();
+  E('targetSel').value = id;
+  syncTargetUI();
+  drawIdle();
+}
+
+function nextTestable(id){
+  const list = testableIds(ITEMS[id].board);
+  const i = list.indexOf(id);
+  return list[(i + 1) % list.length];
+}
+
+function gotoTest(id){
+  setTarget(id);
+  switchTab('test');
+  window.scrollTo(0, 0);
+}
+
+function nudgeTarget(dir){
+  const id = state.target[state.board], it = ITEMS[id];
+  const cur = state.work[state.board][id];
+  const v = clampVal(it, cur + dir * it.step);
+  if (v === null) return;
+  commitValue(id, v, null);
+}
+
+/* ---------- 测试引擎 ---------- */
+const DURATION = 15, ON_R = 2.2, FOV = 50, DEG_PX = 0.28;
+
+const T = {
+  canvas:null, ctx:null, W:0, H:0, dpr:1,
+  phase:'idle', raf:0, lastTs:0, countStart:0, runStart:0, t:0,
+  view:{x:0, y:0}, drag:{x:0, y:0}, gyroV:{x:0, y:0},
+  target:{x:0, y:0}, vel:{x:0, y:0},
+  traj:null, itemId:null, sens:1, stat:null,
+  pointer:{on:false, x:0, y:0}
+};
+
+const S = {last:null, log:[]};
+
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function makeTraj(seed, sp){
+  const r = mulberry32(seed);
+  const p1 = r()*PI2, p2 = r()*PI2, p3 = r()*PI2, p4 = r()*PI2;
+  const dir = r() < 0.5 ? 1 : -1;
+  const w1 = PI2*0.33*sp, w2 = PI2*0.92*sp, w3 = PI2*0.26*sp, w4 = PI2*0.78*sp;
+  const A1 = 8.2, A2 = 2.1, B1 = 3.7, B2 = 1.0;
+  const ox = dir*(A1*Math.sin(p1) + A2*Math.sin(p2));
+  const oy = B1*Math.sin(p3) + B2*Math.sin(p4);
+  const f = t => [
+    dir*(A1*Math.sin(w1*t + p1) + A2*Math.sin(w2*t + p2)) - ox,
+    B1*Math.sin(w3*t + p3) + B2*Math.sin(w4*t + p4) - oy
+  ];
+  return {
+    pos: f,
+    vel: t => { const e = 0.02; const a = f(t-e), b = f(t+e); return [(b[0]-a[0])/(2*e), (b[1]-a[1])/(2*e)]; }
+  };
+}
+
+function newStat(){
+  return {ms:0, n:0, abs:0, onMs:0, lagSum:0, lagMs:0, over:0, side:0, pend:0, pendT:0};
+}
+
+function stepStat(dt){
+  const s = T.stat;
+  const ex = T.target.x - T.view.x, ey = T.target.y - T.view.y;
+  const ae = Math.hypot(ex, ey);
+  s.ms += dt * 1000; s.n++; s.abs += ae;
+  if (ae < ON_R) s.onMs += dt * 1000;
+  const sp = Math.hypot(T.vel.x, T.vel.y);
+  if (sp > 1.0){ s.lagSum += ((ex*T.vel.x + ey*T.vel.y) / sp) * dt * 1000; s.lagMs += dt * 1000; }
+  if (ex > 1.4){ if (s.side === -1){ s.pend = 1; s.pendT = 0; } s.side = 1; }
+  else if (ex < -1.4){ if (s.side === 1){ s.pend = -1; s.pendT = 0; } s.side = -1; }
+  if (s.pend){
+    s.pendT += dt;
+    if (Math.sign(ex) === s.pend && Math.abs(ex) > 2.6){ s.over++; s.pend = 0; }
+    else if (s.pendT > 0.7) s.pend = 0;
+  }
+}
+
+function onPtrDown(e){
+  if (T.phase !== 'run') return;
+  T.pointer.on = true; T.pointer.x = e.clientX; T.pointer.y = e.clientY;
+  try{ T.canvas.setPointerCapture(e.pointerId); }catch(_){}
+  e.preventDefault();
+}
+function onPtrMove(e){
+  if (!T.pointer.on || T.phase !== 'run') return;
+  const dx = e.clientX - T.pointer.x, dy = e.clientY - T.pointer.y;
+  T.pointer.x = e.clientX; T.pointer.y = e.clientY;
+  const k = DEG_PX * T.sens;
+  T.drag.x += dx * k;
+  T.drag.y += -dy * k;
+  e.preventDefault();
+}
+function onPtrUp(){ T.pointer.on = false; }
+
+function startTest(){
+  if (T.phase === 'count' || T.phase === 'run') return;
+  const id = state.target[state.board], it = ITEMS[id];
+  T.itemId = id;
+  T.sens = state.work[state.board][id] / 100;
+  T.traj = makeTraj((Math.random() * 1e9) | 0, SPEEDS[state.speed] || 1);
+  T.drag = {x:0, y:0}; T.gyroV = {x:0, y:0}; T.view = {x:0, y:0};
+  T.target = {x:0, y:0}; T.vel = {x:0, y:0};
+  T.stat = newStat(); T.t = 0;
+  T.phase = 'count'; T.countStart = performance.now(); T.lastTs = T.countStart;
+  S.last = null;
+  E('arenaIdle').style.display = 'none';
+  E('arenaCount').hidden = false; E('arenaCount').textContent = '3';
+  E('arenaProg').style.width = '0%';
+  E('runBtn').textContent = '停止';
+  E('resultCard').hidden = true;
+  E('suggestCard').hidden = true;
+  E('arenaTime').textContent = '15.0s';
+  T.raf = requestAnimationFrame(loop);
+}
+
+function abortTest(){
+  cancelAnimationFrame(T.raf); T.raf = 0;
+  T.phase = 'idle';
+  E('arenaCount').hidden = true;
+  E('arenaIdle').style.display = '';
+  E('arenaProg').style.width = '0%';
+  E('runBtn').textContent = '开始测试';
+  E('arenaTime').textContent = '15.0s';
+  S.last = null;
+  E('resultCard').hidden = true;
+  E('suggestCard').hidden = true;
+  T.drag = {x:0, y:0}; T.gyroV = {x:0, y:0}; T.view = {x:0, y:0};
+  T.target = {x:0, y:0}; T.vel = {x:0, y:0};
+  drawIdle();
+}
+
+function loop(ts){
+  if (T.phase !== 'count' && T.phase !== 'run') return;
+  let dt = (ts - T.lastTs) / 1000;
+  T.lastTs = ts;
+  if (!(dt > 0)) dt = 0.016;
+  if (dt > 0.1) dt = 0.1;
+
+  if (T.phase === 'count'){
+    const el = (ts - T.countStart) / 1000;
+    if (el >= 3){
+      T.phase = 'run';
+      T.runStart = ts - (el - 3) * 1000;
+      T.t = 0;
+      T.stat = newStat();
+      gyroSnap();
+      E('arenaCount').hidden = true;
+      T.lastTs = ts;
+    } else {
+      const n = String(3 - Math.floor(el));
+      if (E('arenaCount').textContent !== n) E('arenaCount').textContent = n;
+    }
+  }
+
+  if (T.phase === 'run'){
+    T.t = (ts - T.runStart) / 1000;
+    if (T.t >= DURATION){ finishTest(); return; }
+    const it = ITEMS[T.itemId];
+    T.sens = state.work[it.board][it.id] / 100;
+    if (it.test.gyro && GY.enabled && GY.got){
+      T.gyroV.x = wrap180(GY.yaw - GY.yaw0) * T.sens;
+      T.gyroV.y = (GY.pitch - GY.pitch0) * T.sens;
+    } else {
+      T.gyroV.x = 0; T.gyroV.y = 0;
+    }
+    T.view.x = T.drag.x + T.gyroV.x;
+    T.view.y = T.drag.y + T.gyroV.y;
+    const p = T.traj.pos(T.t), v = T.traj.vel(T.t);
+    T.target.x = p[0]; T.target.y = p[1];
+    T.vel.x = v[0]; T.vel.y = v[1];
+    stepStat(dt);
+    E('arenaTime').textContent = Math.max(0, DURATION - T.t).toFixed(1) + 's';
+    E('arenaProg').style.width = Math.min(100, T.t / DURATION * 100) + '%';
+    draw();
+    T.raf = requestAnimationFrame(loop);
+  } else {
+    T.view.x = 0; T.view.y = 0;
+    draw();
+    T.raf = requestAnimationFrame(loop);
+  }
+}
+
+function finishTest(){
+  const s = T.stat;
+  T.phase = 'done';
+  cancelAnimationFrame(T.raf); T.raf = 0;
+  E('runBtn').textContent = '再测一次';
+  E('arenaTime').textContent = '完成';
+  E('arenaProg').style.width = '100%';
+  const m = {
+    onPct: s.ms > 500 ? s.onMs / s.ms : 0,
+    err: s.n ? s.abs / s.n : 0,
+    lag: s.lagMs > 400 ? s.lagSum / s.lagMs : null,
+    over: s.over
+  };
+  S.last = {itemId: T.itemId, m:m, fb:null, sug:null, adopted:false};
+  renderResult(m);
+  draw();
+  setTimeout(() => { try{ E('resultCard').scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }, 80);
+}
+
+function verdictOf(m){
+  if (m.onPct >= 0.58 && m.over <= 1 && (m.lag === null || Math.abs(m.lag) < 1.2)) return ['good', '跟得很稳 — 这个值挺顺手，可以保持。'];
+  if (m.lag !== null && m.lag > 1.4 && m.over <= 2) return ['slow', '准星老落在靶后面（滞后）— 这个值偏慢，可以再快一点。'];
+  if (m.over >= 3 || (m.lag !== null && m.lag < -1.0)) return ['fast', '容易冲过靶（过冲）— 这个值偏快，可以再慢一点。'];
+  if (m.onPct >= 0.45) return ['mid', '接近顺手 — 再结合你的手感反馈微调。'];
+  return ['mid', '偏差偏大 — 多半是灵敏度不顺手，试试调快或调慢一档再测。'];
+}
+
+function renderResult(m){
+  E('stOn').textContent = Math.round(m.onPct * 100) + '%';
+  E('stErr').textContent = m.err.toFixed(1) + '°';
+  E('stLag').textContent = m.lag === null ? '—' : ((m.lag > 0 ? '+' : '') + m.lag.toFixed(1) + '°');
+  E('stOver').textContent = String(m.over);
+  const v = verdictOf(m);
+  const el = E('verdict');
+  el.textContent = v[1];
+  el.className = 'verdict ' + v[0];
+  $$('#fbBtns button').forEach(b => b.classList.remove('on'));
+  E('suggestCard').hidden = true;
+  E('resultCard').hidden = false;
+}
+
+/* ---------- 反馈 → 建议 ---------- */
+const FBADJ = {tooSlow:0.12, slow:0.06, ok:0, fast:-0.06, tooFast:-0.12};
+const FBLABEL = {tooSlow:'太慢（跟不上）', slow:'偏慢', ok:'刚好', fast:'偏快', tooFast:'太快（飘）'};
+
+function computeSuggestion(m, fb, v, item){
+  const base = FBADJ[fb];
+  const reasons = [];
+  let madj = 0;
+  if (m){
+    if (m.lag !== null && m.lag > 1.5 && m.over <= 1){
+      madj = 0.04; reasons.push('跟枪滞后 ' + m.lag.toFixed(1) + '°（偏慢）→ +4%');
+    } else if (m.over >= 3 || (m.lag !== null && m.lag < -1.2)){
+      madj = -0.04;
+      reasons.push('过冲 ' + m.over + ' 次' + (m.lag !== null && m.lag < -1.2 ? (' / 超前 ' + Math.abs(m.lag).toFixed(1) + '°') : '') + '（偏快）→ −4%');
+    }
+  }
+  if (fb === 'ok'){
+    reasons.unshift(madj === 0 ? '手感反馈「刚好」→ 保持' : '你选「刚好」；但测试数据偏快 → 小幅 −4%');
+  } else {
+    reasons.unshift('手感反馈「' + FBLABEL[fb] + '」→ ' + (base > 0 ? '+' : '') + Math.round(base * 100) + '%');
+  }
+  let total = Math.max(-0.16, Math.min(0.16, base + madj));
+  if (fb === 'ok' && madj === 0) total = 0;
+  let to = Math.round(v * (1 + total));
+  if (to === v && total !== 0) to = v + Math.sign(total);
+  const c = clampVal(item, to);
+  if (c !== null) to = c;
+  const pct = v ? Math.round((to - v) / v * 100) : 0;
+  return {from:v, to:to, pct:pct, total:total, reasons:reasons, changed: to !== v};
+}
+
+function onFeedback(fb){
+  if (!S.last) return;
+  const s = S.last, it = ITEMS[s.itemId];
+  s.fb = fb;
+  $$('#fbBtns button').forEach(b => b.classList.toggle('on', b.dataset.fb === fb));
+  s.sug = computeSuggestion(s.m, fb, state.work[state.board][s.itemId], it);
+  s.adopted = false;
+  renderSuggestion();
+  setTimeout(() => { try{ E('suggestCard').scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }, 60);
+}
+
+function pctText(p){ return p === 0 ? '' : ((p > 0 ? '+' : '') + p + '%'); }
+
+function renderSuggestion(){
+  const s = S.last;
+  const box = E('suggestCard');
+  if (!s || !s.sug){ box.hidden = true; return; }
+  const sug = s.sug, it = ITEMS[s.itemId];
+  let h = '';
+  if (s.adopted){
+    h += '<div class="kicker">已采用</div>';
+    h += '<div class="sugline"><span class="sugfrom">' + fmtVal(it, sug.from) + '</span><span class="sugarrow">→</span><span class="sugto">' + fmtVal(it, sug.to) + '</span><span class="sugpct">' + pctText(sug.pct) + '</span></div>';
+    h += '<div class="sugsub">已写回「' + esc(it.name) + '」。可以再测一次验证，或接着调下一项。</div>';
+    h += '<div class="sugacts"><button type="button" class="btn-primary" data-act="retest">再测一次</button><button type="button" class="btn-plain" data-act="next">下一项：' + esc(ITEMS[nextTestable(s.itemId)].name) + ' →</button></div>';
+  } else if (!sug.changed){
+    h += '<div class="kicker">建议</div>';
+    h += '<div class="sugkeep">保持 <b>' + fmtVal(it, sug.from) + '</b> 不变</div>';
+    h += '<ul class="sugwhy">' + sug.reasons.map(r => '<li>' + r + '</li>').join('') + '</ul>';
+    h += '<div class="sugacts"><button type="button" class="btn-primary" data-act="next">就这个值 · 下一项 →</button></div>';
+  } else {
+    h += '<div class="kicker">建议</div>';
+    h += '<div class="sugline"><span class="sugfrom">' + fmtVal(it, sug.from) + '</span><span class="sugarrow">→</span><span class="sugto">' + fmtVal(it, sug.to) + '</span><span class="sugpct">' + pctText(sug.pct) + '</span></div>';
+    h += '<ul class="sugwhy">' + sug.reasons.map(r => '<li>' + r + '</li>').join('') + '</ul>';
+    h += '<div class="sugacts"><button type="button" class="btn-primary" data-act="apply">采用建议 → ' + fmtVal(it, sug.to) + '</button><button type="button" class="btn-plain" data-act="dismiss">暂不改</button></div>';
+  }
+  box.innerHTML = h;
+  box.hidden = false;
+}
+
+function renderLog(){
+  const c = E('logCard');
+  if (!S.log.length){ c.hidden = true; return; }
+  c.hidden = false;
+  E('logList').innerHTML = S.log.slice(0, 8).map(x =>
+    '<div class="logrow"><span>' + esc(x.name) + '</span><span class="logv">' + x.fromTxt + ' → <b>' + x.toTxt + '</b></span></div>'
+  ).join('');
+}
+
+function goNext(){
+  const nid = nextTestable(state.target[state.board]);
+  setTarget(nid);
+  window.scrollTo(0, 0);
+  toast('下一项：' + ITEMS[nid].name);
+}
+
+function onSuggestClick(e){
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, s = S.last;
+  if (act === 'retest'){ startTest(); return; }
+  if (act === 'next'){ goNext(); return; }
+  if (!s || !s.sug) return;
+  if (act === 'apply'){
+    const it = ITEMS[s.itemId];
+    const v = clampVal(it, s.sug.to);
+    if (v === null) return;
+    state.work[state.board][s.itemId] = v;
+    s.adopted = true;
+    save();
+    updateHeaderChip();
+    E('tvNum').textContent = fmtVal(it, v);
+    S.log.unshift({name: it.name, fromTxt: fmtVal(it, s.sug.from), toTxt: fmtVal(it, v)});
+    renderLog();
+    toast('已改为 ' + fmtVal(it, v));
+    renderSuggestion();
+    if (state.tab === 'values') renderValues();
+  } else if (act === 'dismiss'){
+    E('suggestCard').hidden = true;
+  }
+}
+
+/* ============================================================
+   陀螺仪
+   ============================================================ */
+const GY = {enabled:false, got:false, yaw:null, pitch:null, yaw0:0, pitch0:0, listening:false};
+
+function wrap180(a){ a = (a + 180) % 360; if (a < 0) a += 360; return a - 180; }
+
+function quatForward(alpha, beta, gamma){
+  const x = beta * RAD, y = gamma * RAD, z = alpha * RAD;
+  const cX = Math.cos(x/2), sX = Math.sin(x/2);
+  const cY = Math.cos(y/2), sY = Math.sin(y/2);
+  const cZ = Math.cos(z/2), sZ = Math.sin(z/2);
+  const w  = cZ*cX*cY + sZ*sX*sY;
+  const qx = cZ*sX*cY - sZ*cX*sY;
+  const qy = cZ*cX*sY + sZ*sX*cY;
+  const qz = sZ*cX*cY - cZ*sX*sY;
+  return {
+    fx: -2 * (qx*qz + w*qy),
+    fy: -2 * (qy*qz - w*qx),
+    fz: -(1 - 2 * (qx*qx + qy*qy))
+  };
+}
+
+function onOrient(ev){
+  if (ev.alpha == null || ev.beta == null || ev.gamma == null) return;
+  const f = quatForward(ev.alpha, ev.beta, ev.gamma);
+  GY.yaw = Math.atan2(f.fx, f.fy) / RAD;
+  GY.pitch = Math.asin(Math.max(-1, Math.min(1, f.fz))) / RAD;
+  if (!GY.got){ GY.got = true; syncGyroUI(); }
+}
+function gyroSnap(){ if (GY.got){ GY.yaw0 = GY.yaw; GY.pitch0 = GY.pitch; } }
+
+function syncGyroUI(){
+  const st = E('gyroStatus'), btn = E('gyroBtn');
+  if (!GY.enabled){ st.textContent = '未启用 · 用触摸拖动代替'; btn.hidden = false; btn.textContent = '启用手机陀螺仪'; }
+  else if (!GY.got){ st.textContent = '正在等待陀螺仪数据…（把手机拿起来转一转）'; btn.hidden = true; }
+  else { st.textContent = '已启用 · 转动手机瞄准'; btn.hidden = true; }
+}
+
+async function enableGyro(){
+  try{
+    if (typeof DeviceOrientationEvent === 'undefined'){ toast('这个浏览器没有陀螺仪接口'); return; }
+    if (typeof DeviceOrientationEvent.requestPermission === 'function'){
+      const r = await DeviceOrientationEvent.requestPermission();
+      if (r !== 'granted'){ toast('没有拿到陀螺仪权限'); return; }
+    }
+    if (!GY.listening){
+      window.addEventListener('deviceorientation', onOrient, true);
+      GY.listening = true;
+    }
+    GY.enabled = true; GY.got = false;
+    syncGyroUI();
+    setTimeout(() => {
+      if (!GY.got){
+        GY.enabled = false;
+        syncGyroUI();
+        toast('没收到陀螺仪数据（电脑或不支持的浏览器）· 用触摸代替');
+      }
+    }, 2500);
+  }catch(e){
+    toast('陀螺仪启用失败');
+  }
+}
+
+/* ============================================================
+   画布
+   ============================================================ */
+function resizeArena(){
+  const c = T.canvas;
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  if (!r.width) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  T.dpr = dpr; T.W = r.width; T.H = r.height;
+  c.width = Math.round(r.width * dpr);
+  c.height = Math.round(r.height * dpr);
+  if (T.ctx) T.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (T.phase === 'idle' || T.phase === 'done') draw();
+}
+
+function draw(){
+  const ctx = T.ctx;
+  if (!ctx || !T.W) return;
+  const W = T.W, H = T.H;
+  ctx.clearRect(0, 0, W, H);
+
+  const g = ctx.createRadialGradient(W/2, H*0.52, 8, W/2, H*0.52, Math.max(W, H)*0.75);
+  g.addColorStop(0, '#0d1a1c');
+  g.addColorStop(1, '#060b0c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  const ppd = W / FOV;
+  const vx = T.view.x, vy = T.view.y;
+
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(95,251,180,0.055)';
+  const step = 5 * ppd;
+  let ox = ((-vx * ppd) % step + step) % step;
+  for (let x = ox; x < W; x += step){
+    ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke();
+  }
+  let oy = ((vy * ppd) % step + step) % step;
+  for (let y = oy; y < H; y += step){
+    ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
+  }
+
+  // target
+  const ex = T.target.x - vx, ey = T.target.y - vy;
+  let tx = W/2 + ex * ppd, ty = H/2 - ey * ppd;
+  const R = ON_R * ppd;
+  const on = Math.hypot(ex, ey) < ON_R;
+
+  let cx = tx, cy = ty;
+  if (tx < 10 || tx > W - 10 || ty < 10 || ty > H - 10){
+    cx = Math.max(12, Math.min(W - 12, tx));
+    cy = Math.max(12, Math.min(H - 12, ty));
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, PI2); ctx.fillStyle = '#ffb454'; ctx.fill();
+  } else {
+    drawTarget(ctx, tx, ty, R, on);
+  }
+
+  drawScope(ctx, W, H);
+  drawCross(ctx, W, H);
+}
+
+function drawTarget(ctx, x, y, R, on){
+  const c = on ? '#5ffbb4' : '#ffb454';
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = c;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, PI2); ctx.stroke();
+  ctx.globalAlpha = 0.45;
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.52, 0, PI2); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = c;
+  ctx.beginPath(); ctx.arc(0, 0, Math.max(2.2, R * 0.2), 0, PI2); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-R * 1.35, 0); ctx.lineTo(-R * 1.18, 0);
+  ctx.moveTo(R * 1.18, 0); ctx.lineTo(R * 1.35, 0);
+  ctx.moveTo(0, -R * 1.35); ctx.lineTo(0, -R * 1.18);
+  ctx.moveTo(0, R * 1.18); ctx.lineTo(0, R * 1.35);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawScope(ctx, W, H){
+  const it = ITEMS[T.itemId];
+  const sc = it && it.test ? it.test.scope : 'hip';
+  if (!sc || sc === 'hip') return;
+  ctx.save();
+  if (sc === 'reddot'){
+    ctx.strokeStyle = 'rgba(95,251,180,0.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(W/2, H/2, Math.min(W, H) * 0.30, 0, PI2); ctx.stroke();
+    // 红点
+    ctx.fillStyle = 'rgba(255,96,80,0.9)';
+    ctx.beginPath(); ctx.arc(W/2, H/2 + 26, 2.2, 0, PI2); ctx.fill();
+  } else {
+    const r = Math.min(W, H) * 0.44;
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.arc(W/2, H/2, r, 0, PI2, true);
+    ctx.fillStyle = 'rgba(2,6,7,0.5)';
+    ctx.fill('evenodd');
+    ctx.strokeStyle = 'rgba(95,251,180,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(W/2, H/2, r, 0, PI2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(95,251,180,0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W/2 - r, H/2); ctx.lineTo(W/2 - 34, H/2);
+    ctx.moveTo(W/2 + 34, H/2); ctx.lineTo(W/2 + r, H/2);
+    ctx.moveTo(W/2, H/2 - r); ctx.lineTo(W/2, H/2 - 34);
+    ctx.moveTo(W/2, H/2 + 34); ctx.lineTo(W/2, H/2 + r);
+    ctx.stroke();
+    // 密位刻度
+    ctx.strokeStyle = 'rgba(95,251,180,0.35)';
+    for (let i = 1; i <= 3; i++){
+      const off = i * r * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(W/2 - off, H/2 - 4); ctx.lineTo(W/2 - off, H/2 + 4);
+      ctx.moveTo(W/2 + off, H/2 - 4); ctx.lineTo(W/2 + off, H/2 + 4);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawCross(ctx, W, H){
+  const it = ITEMS[T.itemId];
+  const color = (it && it.test && it.test.fire) ? '#ffc857' : '#5ffbb4';
+  const cx = W/2, cy = H/2, gap = 6, len = 11;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(cx - gap - len, cy); ctx.lineTo(cx - gap, cy);
+  ctx.moveTo(cx + gap, cy); ctx.lineTo(cx + gap + len, cy);
+  ctx.moveTo(cx, cy - gap - len); ctx.lineTo(cx, cy - gap);
+  ctx.moveTo(cx, cy + gap); ctx.lineTo(cx, cy + gap + len);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(cx, cy, 1.6, 0, PI2); ctx.fill();
+  ctx.restore();
+}
+
+function drawIdle(){
+  T.itemId = state.target[state.board];
+  T.target = {x:8, y:3.2}; T.vel = {x:0, y:0};
+  T.view = {x:0, y:0}; T.drag = {x:0, y:0}; T.gyroV = {x:0, y:0};
+  if (T.ctx && T.W) draw();
+}
+
+/* ============================================================
+   数值 tab
+   ============================================================ */
+function pctOf(it, v){ return Math.max(0, Math.min(100, (v - it.min) / (it.max - it.min) * 100)); }
+
+function renderValues(){
+  const board = state.board;
+  let h = '';
+  for (const g of GROUPS[board]){
+    h += '<details class="group" open><summary><span class="gsum"><span>' + esc(g.title) + '</span><span class="gcount">' + g.items.length + ' 项</span></span>' +
+         '<svg class="gchev" viewBox="0 0 12 8"><path d="M1.5 1.5l4.5 4.5 4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary><div class="gbody">';
+    for (const id of g.items){
+      const it = ITEMS[id], v = state.work[board][id];
+      if (it.type === 'mode'){
+        h += '<div class="row" data-id="' + id + '"><div class="rowtop"><span class="rname">' + esc(it.name) + '</span></div><div class="modeseg">' +
+          it.options.map(o => '<button type="button" data-act="mode" data-v="' + esc(o) + '" class="' + (v === o ? 'on' : '') + '">' + esc(o) + '</button>').join('') +
+          '</div></div>';
+      } else {
+        const valTxt = fmtVal(it, v);
+        h += '<div class="row" data-id="' + id + '"><div class="rowtop"><span class="rname">' + esc(it.name) + '</span>' +
+          '<input class="rval" type="number" inputmode="decimal" value="' + valTxt + '" step="' + it.step + '" min="' + it.min + '" max="' + it.max + '" aria-label="' + esc(it.name) + '">' +
+          (it.test ? '<button type="button" class="rtebtn" data-act="test">测</button>' : '') +
+          '</div><div class="rowctl"><button type="button" class="rminus" data-act="minus" aria-label="减">−</button>' +
+          '<input class="rrange" type="range" min="' + it.min + '" max="' + it.max + '" step="' + it.step + '" value="' + v + '" style="--p:' + pctOf(it, v).toFixed(1) + '%">' +
+          '<button type="button" class="rplus" data-act="plus" aria-label="加">+</button></div></div>';
+      }
+    }
+    h += '</div></details>';
+  }
+  h += '<p class="footnote">滑块范围按常见值预设（灵敏度 0–300 / MDV 0.5–2.5 / 加速度 0–100）；与游戏不一致不影响使用——数值框可直接输入。改动即时保存在本机。</p>';
+  E('valuesBody').innerHTML = h;
+  E('valuesTitle').textContent = board === 'swipe' ? '滑屏灵敏度 · 全部数值' : '陀螺仪灵敏度 · 全部数值';
+}
+
+function commitValue(id, v, row, src){
+  const it = ITEMS[id];
+  if (v === null || v === undefined) return;
+  state.work[it.board][id] = v;
+  save();
+  updateHeaderChip();
+  if (row){
+    const valEl = row.querySelector('.rval');
+    if (valEl && src !== 'input') valEl.value = fmtVal(it, v);
+    const rng = row.querySelector('.rrange');
+    if (rng && src !== 'range'){ rng.value = v; rng.style.setProperty('--p', pctOf(it, v).toFixed(1) + '%'); }
+    if (it.type === 'mode') $$('.modeseg button', row).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  }
+  if (state.target[state.board] === id && it.board === state.board){
+    E('tvNum').textContent = fmtVal(it, v);
+  }
+}
+
+function bindValuesEvents(){
+  const body = E('valuesBody');
+  body.addEventListener('input', e => {
+    const t = e.target;
+    if (!t.classList.contains('rrange')) return;
+    const row = t.closest('.row'); if (!row) return;
+    const it = ITEMS[row.dataset.id];
+    const v = clampVal(it, t.value);
+    if (v === null) return;
+    commitValue(it.id, v, row, 'range');
+  });
+  body.addEventListener('change', e => {
+    const t = e.target;
+    if (!t.classList.contains('rval')) return;
+    const row = t.closest('.row'); if (!row) return;
+    const it = ITEMS[row.dataset.id];
+    let v = clampVal(it, t.value);
+    if (v === null) v = state.work[it.board][it.id];
+    commitValue(it.id, v, row, 'input');
+    t.value = fmtVal(it, v);
+  });
+  body.addEventListener('click', e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const row = btn.closest('.row'); if (!row) return;
+    const it = ITEMS[row.dataset.id];
+    const cur = state.work[it.board][it.id];
+    if (btn.dataset.act === 'minus') commitValue(it.id, clampVal(it, cur - it.step), row);
+    else if (btn.dataset.act === 'plus') commitValue(it.id, clampVal(it, cur + it.step), row);
+    else if (btn.dataset.act === 'mode') commitValue(it.id, btn.dataset.v, row);
+    else if (btn.dataset.act === 'test') gotoTest(it.id);
+  });
+}
+
+/* ============================================================
+   方案 tab
+   ============================================================ */
+function renderPresets(){
+  const n = workDiffCount();
+  E('curChip').textContent = n ? ('相对初始值改动 ' + n + ' 项') : '= 初始值（未改动）';
+  E('curChip').classList.toggle('on', n > 0);
+
+  const base = state.presets.find(p => p.id === 'base');
+  let chHtml = '';
+  if (base){
+    for (const bk of ['swipe','gyro']) for (const g of GROUPS[bk]) for (const id of g.items){
+      const a = base.data[bk][id], b = state.work[bk][id];
+      if (a !== b){
+        chHtml += '<div class="chgrow"><span class="chgname">' + esc(ITEMS[id].name) + '</span><span class="chgval"><span class="a">' + fmtVal(ITEMS[id], a) + '</span> → <b>' + fmtVal(ITEMS[id], b) + '</b></span></div>';
+      }
+    }
+  }
+  E('chgList').innerHTML = chHtml || '<div class="chgempty">还没有改动 — 去「调校」测一测，或在「数值」里手动改。</div>';
+
+  E('presetList').innerHTML = state.presets.map(p => {
+    const dn = (p.id === 'base' || !base) ? 0 : diffCount(p.data, base.data);
+    const eq = diffCount(p.data, state.work) === 0;
+    return '<div class="pcard" data-pid="' + esc(p.id) + '">' +
+      '<div class="pchead"><span class="pcname">' + esc(p.name) + (p.id === 'base' ? '<i class="basetag">基准</i>' : '') + '</span><span class="pctime">' + fmtDate(p.ts) + '</span></div>' +
+      '<div class="pcmeta">' + (p.id === 'base' ? '截图时的原始数值' : (dn ? ('相对初始值改动 ' + dn + ' 项') : '与初始值一致')) + (eq ? ' · 与当前数值一致' : '') + '</div>' +
+      '<div class="pcacts"><button type="button" class="use" data-pact="apply">使用此方案</button><button type="button" data-pact="compare">对比</button>' +
+      (p.id === 'base' ? '' : '<button type="button" data-pact="rename">重命名</button><button type="button" class="del" data-pact="del">删除</button>') +
+      '</div></div>';
+  }).join('');
+
+  const opts = '<option value="work">当前数值（工作区）</option>' + state.presets.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join('');
+  E('cmpA').innerHTML = opts;
+  E('cmpB').innerHTML = opts;
+  if (!dataOf(cmp.a)) cmp.a = 'base';
+  if (!dataOf(cmp.b)) cmp.b = 'work';
+  E('cmpA').value = cmp.a;
+  E('cmpB').value = cmp.b;
+  renderCompare();
+}
+
+function renderCompare(){
+  const A = dataOf(cmp.a), B = dataOf(cmp.b);
+  const box = E('cmpBody');
+  if (!A || !B){ box.innerHTML = '<div class="chgempty">选择两套方案对比</div>'; return; }
+  const diffs = [];
+  for (const bk of ['swipe','gyro']) for (const g of GROUPS[bk]) for (const id of g.items){
+    if (A[bk][id] !== B[bk][id]) diffs.push([bk, id]);
+  }
+  if (!diffs.length){ box.innerHTML = '<div class="chgempty">两套数值完全一致</div>'; return; }
+  let h = '<div class="cmpsum">' + diffs.length + ' 项不同</div>';
+  for (const d of diffs){
+    const bk = d[0], id = d[1];
+    const it = ITEMS[id], a = A[bk][id], b = B[bk][id];
+    let dTxt = '', cls = '';
+    if (typeof a === 'number' && typeof b === 'number'){
+      const dv = Math.round((b - a) * 100) / 100;
+      dTxt = (dv > 0 ? '+' : '') + (it.step < 1 ? dv.toFixed(2) : String(dv));
+      cls = dv > 0 ? 'up' : 'down';
+    }
+    h += '<div class="cmprow"><span class="cmpname">' + esc(it.name) + '<i class="cmpboard">' + (bk === 'swipe' ? '滑屏' : '陀螺仪') + '</i></span>' +
+         '<span class="cmpvals"><span class="a">' + fmtVal(it, a) + '</span><span class="sepa">→</span><b>' + fmtVal(it, b) + '</b>' +
+         (dTxt ? '<i class="cmpd ' + cls + '">' + dTxt + '</i>' : '') + '</span></div>';
+  }
+  box.innerHTML = h;
+}
+
+function applyPreset(p){
+  state.work = deepCopy(p.data);
+  save();
+  abortTest();
+  syncTargetUI();
+  renderValues();
+  renderPresets();
+  updateHeaderChip();
+  drawIdle();
+  toast('已载入：' + p.name);
+}
+
+function buildCopyText(){
+  let out = '【三角洲行动 · 灵敏度数值】\n';
+  for (const bk of ['swipe','gyro']){
+    out += '\n—— ' + (bk === 'swipe' ? '滑屏灵敏度（无陀螺仪）' : '陀螺仪灵敏度') + ' ——\n';
+    for (const g of GROUPS[bk]){
+      if (g.title) out += '『' + g.title + '』\n';
+      for (const id of g.items){ out += ITEMS[id].name + '：' + fmtVal(ITEMS[id], state.work[bk][id]) + '\n'; }
+    }
+  }
+  return out;
+}
+
+async function doCopy(text){
+  try{ await navigator.clipboard.writeText(text); toast('已复制，去备忘录粘贴'); return; }catch(e){}
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('已复制');
+  }catch(e){ toast('复制失败，请长按手动复制'); }
+}
+
+/* ============================================================
+   切换 tab
+   ============================================================ */
+function applyTab(t){
+  $$('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + t));
+}
+function switchTab(t){
+  if (state.tab === t){ window.scrollTo(0, 0); return; }
+  if ((T.phase === 'count' || T.phase === 'run') && t !== 'test') abortTest();
+  state.tab = t; save();
+  applyTab(t);
+  if (t === 'values') renderValues();
+  if (t === 'presets') renderPresets();
+  window.scrollTo(0, 0);
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+function bindEvents(){
+  E('boardSeg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) switchBoard(b.dataset.board);
+  });
+  E('tabbar').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) switchTab(b.dataset.tab);
+  });
+
+  E('targetSel').addEventListener('change', e => setTarget(e.target.value));
+  E('tvMinus').addEventListener('click', () => nudgeTarget(-1));
+  E('tvPlus').addEventListener('click', () => nudgeTarget(1));
+  E('runBtn').addEventListener('click', () => {
+    if (T.phase === 'count' || T.phase === 'run') abortTest();
+    else startTest();
+  });
+  E('speedSeg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    state.speed = b.dataset.speed; save();
+    $$('#speedSeg button').forEach(x => x.classList.toggle('on', x === b));
+  });
+  E('fbBtns').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && S.last) onFeedback(b.dataset.fb);
+  });
+  E('suggestCard').addEventListener('click', onSuggestClick);
+
+  E('gyroBtn').addEventListener('click', enableGyro);
+
+  bindValuesEvents();
+
+  E('savePresetBtn').addEventListener('click', () => {
+    const defName = '方案 ' + (state.presets.filter(p => p.id !== 'base').length + 1);
+    openModal({
+      title:'保存为新方案',
+      text:'把当前全部数值（滑屏 + 陀螺仪）存成一套方案，随时可载入或对比。',
+      input:{value: defName, maxLength: 20, placeholder: '方案名称'},
+      okText: '保存',
+      onOk: name => {
+        if (!name){ toast('请填一个名字'); return false; }
+        state.presets.push({id: 'p' + Date.now().toString(36), name: name.slice(0, 20), ts: Date.now(), data: deepCopy(state.work)});
+        save(); renderPresets(); toast('已保存：' + name);
+      }
+    });
+  });
+  E('resetWorkBtn').addEventListener('click', () => {
+    const base = state.presets.find(p => p.id === 'base');
+    if (!base) return;
+    openModal({
+      title:'恢复初始值',
+      text:'把工作区改回截图时的初始值（已保存的方案不受影响）。',
+      okText:'恢复', okClass:'btn-danger',
+      onOk: () => {
+        state.work = deepCopy(base.data);
+        save(); abortTest(); syncTargetUI(); renderValues(); renderPresets(); updateHeaderChip(); drawIdle();
+        toast('已恢复初始值');
+      }
+    });
+  });
+  E('copyWorkBtn').addEventListener('click', () => doCopy(buildCopyText()));
+
+  E('presetList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pact]');
+    if (!btn) return;
+    const card = btn.closest('.pcard');
+    if (!card) return;
+    const pid = card.dataset.pid;
+    const p = state.presets.find(x => x.id === pid);
+    if (!p) return;
+    const act = btn.dataset.pact;
+    if (act === 'apply') applyPreset(p);
+    else if (act === 'compare'){
+      cmp.a = 'work'; cmp.b = p.id;
+      renderPresets();
+      try{ E('cmpBox').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+    }
+    else if (act === 'rename'){
+      openModal({
+        title:'重命名方案', input:{value: p.name, maxLength: 20}, okText:'保存',
+        onOk: name => {
+          if (!name) return false;
+          p.name = name.slice(0, 20); save(); renderPresets();
+        }
+      });
+    }
+    else if (act === 'del'){
+      openModal({
+        title:'删除方案', text:'确定删除「' + p.name + '」？此操作不可恢复。', okText:'删除', okClass:'btn-danger',
+        onOk: () => {
+          state.presets = state.presets.filter(x => x.id !== pid);
+          save(); renderPresets(); toast('已删除');
+        }
+      });
+    }
+  });
+
+  E('cmpA').addEventListener('change', e => { cmp.a = e.target.value; renderCompare(); });
+  E('cmpB').addEventListener('change', e => { cmp.b = e.target.value; renderCompare(); });
+
+  E('modal').addEventListener('click', e => {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-mclose')) closeModal();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && (T.phase === 'count' || T.phase === 'run')) abortTest();
+  });
+  window.addEventListener('resize', resizeArena);
+  window.addEventListener('orientationchange', () => setTimeout(resizeArena, 200));
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+function setupCanvas(){
+  T.canvas = E('arena');
+  T.ctx = T.canvas.getContext('2d');
+  T.canvas.addEventListener('pointerdown', onPtrDown);
+  T.canvas.addEventListener('pointermove', onPtrMove);
+  T.canvas.addEventListener('pointerup', onPtrUp);
+  T.canvas.addEventListener('pointercancel', onPtrUp);
+  T.canvas.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+function init(){
+  loadState();
+  setupCanvas();
+  bindEvents();
+  applyTab(state.tab);
+  applyBoardVisuals();
+  syncTargetUI();
+  renderValues();
+  renderPresets();
+  renderLog();
+  updateHeaderChip();
+  syncGyroUI();
+  resizeArena();
+  drawIdle();
+  setTimeout(resizeArena, 120);
+  setTimeout(resizeArena, 500);
+  if (window.ResizeObserver){
+    try{ new ResizeObserver(() => resizeArena()).observe(T.canvas.parentElement); }catch(e){}
+  }
+  if (window.matchMedia && window.matchMedia('(min-width: 600px)').matches){
+    /* 桌面打开也不报错，布局限制在 520px 内 */
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
