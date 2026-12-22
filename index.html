@@ -120,6 +120,8 @@ button{font-family:inherit; cursor:pointer; touch-action:manipulation;}
 .gyrobar{display:flex; align-items:center; justify-content:space-between; gap:10px;}
 .gyrobar .kicker{margin-bottom:3px;}
 .gyrostatus{font-size:13px; color:var(--mut);}
+.gyrodiag{font-size:11px; color:var(--dim); margin-top:6px; font-family:var(--mono); line-height:1.55; word-break:break-all;}
+.gyrohint{font-size:12px; color:var(--amber); margin-top:7px; line-height:1.55; background:rgba(255,200,87,.07); border:1px solid rgba(255,200,87,.22); border-radius:9px; padding:7px 9px;}
 
 .arenahead{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
 .areaname{font-size:13px; font-weight:700; color:#cfe0db;}
@@ -321,12 +323,16 @@ details[open]>summary .gchev{transform:rotate(180deg);}
         <div class="tvnote" id="tvNote">测 15 秒 → 选手感 → 出建议值</div>
       </div>
 
-      <div class="card gyrobar" id="gyroBar" hidden>
-        <div>
-          <div class="kicker">陀螺仪输入</div>
-          <div class="gyrostatus" id="gyroStatus">未启用 · 用触摸拖动代替</div>
+      <div class="card" id="gyroBar" hidden>
+        <div class="gyrobar">
+          <div>
+            <div class="kicker">陀螺仪输入</div>
+            <div class="gyrostatus" id="gyroStatus">未启用 · 用触摸拖动代替</div>
+          </div>
+          <button type="button" class="btn-ghost" id="gyroBtn">启用手机陀螺仪</button>
         </div>
-        <button type="button" class="btn-ghost" id="gyroBtn">启用手机陀螺仪</button>
+        <div class="gyrodiag" id="gyroDiag"></div>
+        <div class="gyrohint" id="gyroHint" hidden>微信内置浏览器常拒绝陀螺仪权限：点右上角 ··· → 在浏览器打开本页，再点「启用手机陀螺仪」。</div>
       </div>
 
       <div class="card">
@@ -1113,7 +1119,23 @@ function onSuggestClick(e){
 /* ============================================================
    陀螺仪
    ============================================================ */
-const GY = {enabled:false, got:false, yaw:null, pitch:null, yaw0:0, pitch0:0, listening:false};
+const GY = {enabled:false, got:false, yaw:null, pitch:null, yaw0:0, pitch0:0, listening:false, perm:'', err:'', events:0};
+
+function isWeChat(){ return /MicroMessenger/i.test(navigator.userAgent || ''); }
+function envLabel(){
+  const ua = navigator.userAgent || '';
+  let env = '未知浏览器';
+  if (/MicroMessenger/i.test(ua)) env = '微信内置浏览器';
+  else if (/QQ\//i.test(ua)) env = 'QQ内置浏览器';
+  else if (/EdgA|EdgiOS|Edg\//i.test(ua)) env = 'Edge';
+  else if (/CriOS/i.test(ua)) env = 'Chrome(iOS)';
+  else if (/Chrome/i.test(ua)) env = 'Chrome';
+  else if (/Safari/i.test(ua)) env = 'Safari';
+  let os = '电脑';
+  if (/iPhone/i.test(ua)) os = 'iPhone'; else if (/iPad/i.test(ua)) os = 'iPad';
+  else if (/Android/i.test(ua)) os = 'Android';
+  return os + ' · ' + env;
+}
 
 function wrap180(a){ a = (a + 180) % 360; if (a < 0) a += 360; return a - 180; }
 
@@ -1138,6 +1160,7 @@ function onOrient(ev){
   const f = quatForward(ev.alpha, ev.beta, ev.gamma);
   GY.yaw = Math.atan2(f.fx, f.fy) / RAD;
   GY.pitch = Math.asin(Math.max(-1, Math.min(1, f.fz))) / RAD;
+  GY.events++;
   if (!GY.got){ GY.got = true; syncGyroUI(); }
 }
 function gyroSnap(){ if (GY.got){ GY.yaw0 = GY.yaw; GY.pitch0 = GY.pitch; } }
@@ -1147,30 +1170,44 @@ function syncGyroUI(){
   if (!GY.enabled){ st.textContent = '未启用 · 用触摸拖动代替'; btn.hidden = false; btn.textContent = '启用手机陀螺仪'; }
   else if (!GY.got){ st.textContent = '正在等待陀螺仪数据…（把手机拿起来转一转）'; btn.hidden = true; }
   else { st.textContent = '已启用 · 转动手机瞄准'; btn.hidden = true; }
+  const bits = ['环境 ' + envLabel()];
+  bits.push(window.isSecureContext ? 'HTTPS✓' : '非HTTPS✗');
+  bits.push(typeof DeviceOrientationEvent === 'undefined' ? '无陀螺仪接口✗' : '接口✓');
+  if (GY.perm) bits.push('权限 ' + GY.perm);
+  if (GY.err) bits.push('错误 ' + GY.err);
+  if (GY.events) bits.push('事件 ' + GY.events);
+  E('gyroDiag').textContent = bits.join(' · ');
+  E('gyroHint').hidden = !(isWeChat() && !GY.got);
 }
 
 async function enableGyro(){
+  GY.err = '';
   try{
-    if (typeof DeviceOrientationEvent === 'undefined'){ toast('这个浏览器没有陀螺仪接口'); return; }
+    if (typeof DeviceOrientationEvent === 'undefined'){ GY.err = '无接口'; toast('这个浏览器没有陀螺仪接口'); syncGyroUI(); return; }
     if (typeof DeviceOrientationEvent.requestPermission === 'function'){
       const r = await DeviceOrientationEvent.requestPermission();
-      if (r !== 'granted'){ toast('没有拿到陀螺仪权限'); return; }
+      GY.perm = String(r);
+      if (r !== 'granted'){ toast('没有拿到陀螺仪权限（' + r + '）'); syncGyroUI(); return; }
+    } else if (!GY.perm){
+      GY.perm = '免申请';
     }
     if (!GY.listening){
       window.addEventListener('deviceorientation', onOrient, true);
       GY.listening = true;
     }
-    GY.enabled = true; GY.got = false;
+    GY.enabled = true; GY.got = false; GY.events = 0;
     syncGyroUI();
     setTimeout(() => {
-      if (!GY.got){
-        GY.enabled = false;
+      if (!GY.got && GY.enabled){
+        GY.enabled = false; GY.err = '2.5s无事件';
         syncGyroUI();
-        toast('没收到陀螺仪数据（电脑或不支持的浏览器）· 用触摸代替');
+        toast('没收到陀螺仪数据（浏览器不给或设备没有）· 用触摸代替');
       }
     }, 2500);
   }catch(e){
-    toast('陀螺仪启用失败');
+    GY.err = (e && (e.name || e.message)) ? String(e.name || e.message) : 'unknown';
+    toast('陀螺仪启用失败：' + GY.err);
+    syncGyroUI();
   }
 }
 
