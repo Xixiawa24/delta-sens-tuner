@@ -267,6 +267,46 @@ details[open]>summary .gchev{transform:rotate(180deg);}
 #tabbar button.on{color:var(--acc);}
 #tabbar svg{width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
 
+/* ---------- 横屏全屏测试台 ---------- */
+#stage{position:fixed; inset:0; z-index:70; background:#030708;}
+#stageBox{position:absolute; left:0; top:0; display:flex; flex-direction:column; background:#04090a; overflow:hidden;}
+.st-top{display:flex; align-items:center; gap:8px; padding:6px 12px; border-bottom:1px solid var(--line); background:rgba(8,15,17,.94); flex:none;}
+.st-name{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.st-val{font-family:var(--mono); font-size:20px; color:var(--acc); font-weight:800; min-width:56px; text-align:center;}
+.st-nud{width:36px; height:36px; border-radius:9px; background:#0c1618; border:1px solid var(--line2); color:var(--txt); font-size:19px; line-height:1; flex:none;}
+.st-time{margin-left:auto; font-family:var(--mono); font-size:15px; color:var(--acc);}
+.st-exit{padding:7px 14px; border-radius:9px; border:1px solid var(--line2); background:#0c1618; color:var(--txt); font-size:13px; flex:none;}
+.st-mid{position:relative; flex:1; min-height:0; background:#060c0d;}
+#stArena{display:block; width:100%; height:100%; touch-action:none; user-select:none; -webkit-user-select:none;}
+.st-prog{position:absolute; left:0; top:0; height:3px; width:0; background:var(--acc); box-shadow:0 0 10px rgba(95,251,180,.9); pointer-events:none;}
+.st-count{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:110px; font-weight:800; color:var(--acc); text-shadow:0 0 40px rgba(95,251,180,.6); pointer-events:none;}
+.st-idle{position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 16px; border-radius:11px; background:rgba(4,10,11,.72); border:1px solid rgba(95,251,180,.18); pointer-events:none; white-space:nowrap;}
+.st-idle b{font-size:15px;}
+.st-idle span{font-size:12px; color:var(--mut);}
+.st-bot{display:flex; align-items:center; gap:12px; padding:6px 12px; border-top:1px solid var(--line); background:rgba(8,15,17,.94); flex:none;}
+.st-speed{display:flex; gap:3px; background:#091214; border:1px solid var(--line); border-radius:10px; padding:2px;}
+.st-speed button{background:transparent; border:0; color:var(--mut); font:inherit; font-size:12.5px; padding:5px 11px; border-radius:8px;}
+.st-speed button.on{background:rgba(95,251,180,.15); color:var(--acc);}
+.st-hint{font-size:12px; color:var(--dim); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.st-result{position:absolute; inset:0; overflow-y:auto; background:rgba(4,9,10,.93); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); padding:10px 16px 12px;}
+.st-result-in{max-width:700px; margin:0 auto;}
+.sr-head{display:flex; align-items:baseline; gap:10px; margin-bottom:5px;}
+.sr-k{font-size:11px; letter-spacing:.14em; color:var(--dim);}
+.sr-name{font-weight:700; font-size:15px;}
+.sr-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:6px;}
+.sr-stats .stat{padding:5px 2px;}
+.sr-stats .stat b{font-size:18px;}
+.sr-stats .stat span{font-size:10px;}
+.st-result .sugto{font-size:30px;}
+.st-result .sugfrom{font-size:18px;}
+.sr-verdict{margin-bottom:7px; font-size:12.5px; padding:6px 10px;}
+.sr-sugwrap{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+.sr-sugL{flex:1; min-width:230px;}
+.sr-sugR{display:flex; gap:8px; flex-wrap:wrap;}
+.sr-sugR button{padding:9px 14px; font-size:13.5px;}
+.sr-why{list-style:none; margin:4px 0 0; padding:0; font-size:12px; color:var(--mut); line-height:1.5;}
+.sr-why li::before{content:'›'; color:var(--acc); margin-right:6px;}
+
 /* ---------- toast / modal ---------- */
 #toast{
   position:fixed; left:50%; bottom:calc(88px + env(safe-area-inset-bottom));
@@ -355,7 +395,7 @@ details[open]>summary .gchev{transform:rotate(180deg);}
             <button type="button" data-speed="std" class="on">标准</button>
             <button type="button" data-speed="fast">快</button>
           </div>
-          <button type="button" id="runBtn" class="btn-primary">开始测试</button>
+          <button type="button" id="runBtn" class="btn-primary">开始测试 · 横屏</button>
         </div>
       </div>
 
@@ -368,7 +408,7 @@ details[open]>summary .gchev{transform:rotate(180deg);}
           <div class="stat"><b id="stOver">0</b><span>过冲</span></div>
         </div>
         <div class="verdict mid" id="verdict"></div>
-        <div class="fbhead">你的手感反馈</div>
+        <div class="fbhead">不准？手动纠偏（可选）</div>
         <div class="fbbtns" id="fbBtns">
           <button type="button" data-fb="tooSlow">太慢</button>
           <button type="button" data-fb="slow">偏慢</button>
@@ -376,7 +416,7 @@ details[open]>summary .gchev{transform:rotate(180deg);}
           <button type="button" data-fb="fast">偏快</button>
           <button type="button" data-fb="tooFast">太快</button>
         </div>
-        <div class="fbnote">太慢 ＝ 跟不上靶　太快 ＝ 发飘 / 冲过头</div>
+        <div class="fbnote">点一档会按手感重算建议，覆盖上面的自动建议</div>
       </div>
 
       <div class="card" id="suggestCard" hidden></div>
@@ -386,7 +426,7 @@ details[open]>summary .gchev{transform:rotate(180deg);}
         <div id="logList"></div>
       </div>
 
-      <p class="footnote">建议值按经验规则估算：手感反馈 ±6% / ±12%，跟枪数据再 ±4%，每次最多 ±16%。仅供调校参考，以游戏内实测为准。</p>
+      <p class="footnote">测完直接按采集到的滑动数据给建议：准星落后靶（滞后）→ 加，冲过头（过冲 / 领先）→ 减，每次最多 ±14%；手感不对可用「手动纠偏」覆盖。经验规则估算，仅供参考，以游戏内实测为准。</p>
     </section>
 
     <!-- ==================== 数值 ==================== -->
@@ -445,6 +485,37 @@ details[open]>summary .gchev{transform:rotate(180deg);}
       <span>方案</span>
     </button>
   </nav>
+
+  <div id="stage" hidden>
+    <div id="stageBox">
+      <div class="st-top">
+        <span class="st-name" id="stName">总滑屏灵敏度</span>
+        <button type="button" class="st-nud" id="stMinus" aria-label="减一">−</button>
+        <span class="st-val" id="stVal">136</span>
+        <button type="button" class="st-nud" id="stPlus" aria-label="加一">+</button>
+        <span class="st-time" id="stTime">15.0s</span>
+        <button type="button" class="st-exit" id="stExit">退出</button>
+      </div>
+      <div class="st-mid">
+        <canvas id="stArena"></canvas>
+        <div class="st-prog" id="stProg"></div>
+        <div class="st-count" id="stCount" hidden>3</div>
+        <div class="st-idle" id="stIdle">
+          <b>按住屏幕拖动准星，跟住移动靶</b>
+          <span>15 秒 · 测完直接按数据给建议值</span>
+        </div>
+        <div class="st-result" id="stResult" hidden></div>
+      </div>
+      <div class="st-bot">
+        <div class="st-speed" id="stSpeed">
+          <button type="button" data-speed="slow">慢</button>
+          <button type="button" data-speed="std" class="on">标准</button>
+          <button type="button" data-speed="fast">快</button>
+        </div>
+        <span class="st-hint" id="stHint">拖动屏幕跟靶 · 松手再按继续 · 15 秒自动结束</span>
+      </div>
+    </div>
+  </div>
 
   <div id="toast"></div>
 
@@ -740,12 +811,19 @@ function syncTargetUI(){
   E('arenaName').textContent = it.name + (it.test.fire ? ' · 开火' : '');
   E('arenaTime').textContent = '15.0s';
   E('targetSel').value = id;
-  E('tvNote').textContent = '测 15 秒 → 选手感 → 出建议值';
+  E('tvNote').textContent = '点「开始测试 · 横屏」→ 横屏全屏 15 秒 → 直接按采集数据出建议值';
   E('arenaIdleMain').textContent = it.test.gyro ? '转动手机（或拖动屏幕）跟住移动靶' : '按住屏幕拖动准星，跟住移动靶';
   E('arenaIdleSub').textContent = it.test.gyro
-    ? '先用「启用手机陀螺仪」；测试中可点 ± 边试边调'
-    : '15 秒 · 测试中可点上方 ± 边试边调';
+    ? '点「开始测试 · 横屏」进入横屏全屏 · 先用上方启用陀螺仪'
+    : '点「开始测试 · 横屏」进入横屏全屏 · 15 秒';
   $$('#speedSeg button').forEach(b => b.classList.toggle('on', b.dataset.speed === state.speed));
+}
+
+function setSpeed(s){
+  if (!SPEEDS[s]) return;
+  state.speed = s; save();
+  $$('#speedSeg button').forEach(b => b.classList.toggle('on', b.dataset.speed === s));
+  $$('#stSpeed button').forEach(b => b.classList.toggle('on', b.dataset.speed === s));
 }
 
 function switchBoard(b){
@@ -838,7 +916,7 @@ function makeTraj(seed, sp){
 }
 
 function newStat(){
-  return {ms:0, n:0, abs:0, onMs:0, lagSum:0, lagMs:0, over:0, side:0, pend:0, pendT:0};
+  return {ms:0, n:0, abs:0, onMs:0, lagSum:0, lagMs:0, over:0, side:0, pend:0, pendT:0, gestures:0, dragPx:0};
 }
 
 function stepStat(dt){
@@ -861,19 +939,28 @@ function stepStat(dt){
 function onPtrDown(e){
   if (T.phase !== 'run') return;
   T.pointer.on = true; T.pointer.x = e.clientX; T.pointer.y = e.clientY;
+  if (T.stat) T.stat.gestures++;
   try{ T.canvas.setPointerCapture(e.pointerId); }catch(_){}
   e.preventDefault();
 }
 function onPtrMove(e){
   if (!T.pointer.on || T.phase !== 'run') return;
-  const dx = e.clientX - T.pointer.x, dy = e.clientY - T.pointer.y;
+  let dx = e.clientX - T.pointer.x, dy = e.clientY - T.pointer.y;
   T.pointer.x = e.clientX; T.pointer.y = e.clientY;
+  if (Stage.open && Stage.rot){ const tx = dx; dx = dy; dy = -tx; }
   const k = DEG_PX * T.sens;
   T.drag.x += dx * k;
   T.drag.y += -dy * k;
+  if (T.stat) T.stat.dragPx += Math.abs(dx) + Math.abs(dy);
   e.preventDefault();
 }
 function onPtrUp(){ T.pointer.on = false; }
+
+function hudEls(){
+  return Stage.open
+    ? {count:E('stCount'), time:E('stTime'), prog:E('stProg'), idle:E('stIdle')}
+    : {count:E('arenaCount'), time:E('arenaTime'), prog:E('arenaProg'), idle:E('arenaIdle')};
+}
 
 function startTest(){
   if (T.phase === 'count' || T.phase === 'run') return;
@@ -886,25 +973,28 @@ function startTest(){
   T.stat = newStat(); T.t = 0;
   T.phase = 'count'; T.countStart = performance.now(); T.lastTs = T.countStart;
   S.last = null;
-  E('arenaIdle').style.display = 'none';
-  E('arenaCount').hidden = false; E('arenaCount').textContent = '3';
-  E('arenaProg').style.width = '0%';
-  E('runBtn').textContent = '停止';
+  const h = hudEls();
+  h.idle.style.display = 'none';
+  h.count.hidden = false; h.count.textContent = '3';
+  h.prog.style.width = '0%';
+  h.time.textContent = '15.0s';
+  E('stResult').hidden = true;
   E('resultCard').hidden = true;
   E('suggestCard').hidden = true;
-  E('arenaTime').textContent = '15.0s';
+  E('stHint').textContent = it.test.gyro ? '转动手机 / 拖动跟靶 · 松手再按继续 · 15 秒自动结束' : '拖动屏幕跟靶 · 松手再按继续 · 15 秒自动结束';
   T.raf = requestAnimationFrame(loop);
 }
 
 function abortTest(){
   cancelAnimationFrame(T.raf); T.raf = 0;
   T.phase = 'idle';
-  E('arenaCount').hidden = true;
-  E('arenaIdle').style.display = '';
-  E('arenaProg').style.width = '0%';
-  E('runBtn').textContent = '开始测试';
-  E('arenaTime').textContent = '15.0s';
+  const h = hudEls();
+  h.count.hidden = true;
+  h.idle.style.display = '';
+  h.prog.style.width = '0%';
+  h.time.textContent = '15.0s';
   S.last = null;
+  E('stResult').hidden = true;
   E('resultCard').hidden = true;
   E('suggestCard').hidden = true;
   T.drag = {x:0, y:0}; T.gyroV = {x:0, y:0}; T.view = {x:0, y:0};
@@ -918,6 +1008,8 @@ function loop(ts){
   T.lastTs = ts;
   if (!(dt > 0)) dt = 0.016;
   if (dt > 0.1) dt = 0.1;
+  T.frames = (T.frames || 0) + 1;
+  const h = hudEls();
 
   if (T.phase === 'count'){
     const el = (ts - T.countStart) / 1000;
@@ -927,11 +1019,11 @@ function loop(ts){
       T.t = 0;
       T.stat = newStat();
       gyroSnap();
-      E('arenaCount').hidden = true;
+      h.count.hidden = true;
       T.lastTs = ts;
     } else {
       const n = String(3 - Math.floor(el));
-      if (E('arenaCount').textContent !== n) E('arenaCount').textContent = n;
+      if (h.count.textContent !== n) h.count.textContent = n;
     }
   }
 
@@ -952,8 +1044,8 @@ function loop(ts){
     T.target.x = p[0]; T.target.y = p[1];
     T.vel.x = v[0]; T.vel.y = v[1];
     stepStat(dt);
-    E('arenaTime').textContent = Math.max(0, DURATION - T.t).toFixed(1) + 's';
-    E('arenaProg').style.width = Math.min(100, T.t / DURATION * 100) + '%';
+    h.time.textContent = Math.max(0, DURATION - T.t).toFixed(1) + 's';
+    h.prog.style.width = Math.min(100, T.t / DURATION * 100) + '%';
     draw();
     T.raf = requestAnimationFrame(loop);
   } else {
@@ -967,26 +1059,34 @@ function finishTest(){
   const s = T.stat;
   T.phase = 'done';
   cancelAnimationFrame(T.raf); T.raf = 0;
-  E('runBtn').textContent = '再测一次';
-  E('arenaTime').textContent = '完成';
-  E('arenaProg').style.width = '100%';
+  const h = hudEls();
+  h.time.textContent = '完成';
+  h.prog.style.width = '100%';
   const m = {
     onPct: s.ms > 500 ? s.onMs / s.ms : 0,
     err: s.n ? s.abs / s.n : 0,
     lag: s.lagMs > 400 ? s.lagSum / s.lagMs : null,
-    over: s.over
+    over: s.over,
+    gestures: s.gestures,
+    dragPx: s.dragPx
   };
-  S.last = {itemId: T.itemId, m:m, fb:null, sug:null, adopted:false};
+  S.last = {itemId: T.itemId, m:m, fb:'auto', sug:null, adopted:false};
+  S.last.sug = computeAutoSuggestion(m, state.work[state.board][T.itemId], ITEMS[T.itemId]);
   renderResult(m);
+  renderSuggestion();
   draw();
-  setTimeout(() => { try{ E('resultCard').scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }, 80);
+  if (Stage.open){
+    renderStageResult();
+  } else {
+    setTimeout(() => { try{ E('resultCard').scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }, 80);
+  }
 }
 
 function verdictOf(m){
   if (m.onPct >= 0.58 && m.over <= 1 && (m.lag === null || Math.abs(m.lag) < 1.2)) return ['good', '跟得很稳 — 这个值挺顺手，可以保持。'];
   if (m.lag !== null && m.lag > 1.4 && m.over <= 2) return ['slow', '准星老落在靶后面（滞后）— 这个值偏慢，可以再快一点。'];
   if (m.over >= 3 || (m.lag !== null && m.lag < -1.0)) return ['fast', '容易冲过靶（过冲）— 这个值偏快，可以再慢一点。'];
-  if (m.onPct >= 0.45) return ['mid', '接近顺手 — 再结合你的手感反馈微调。'];
+  if (m.onPct >= 0.45) return ['mid', '接近顺手 — 直接用建议值，或再测一次。'];
   return ['mid', '偏差偏大 — 多半是灵敏度不顺手，试试调快或调慢一档再测。'];
 }
 
@@ -1035,6 +1135,34 @@ function computeSuggestion(m, fb, v, item){
   return {from:v, to:to, pct:pct, total:total, reasons:reasons, changed: to !== v};
 }
 
+function computeAutoSuggestion(m, v, item){
+  const lag = m.lag, over = m.over, on = m.onPct;
+  let total = 0, kind = 'mid', why = '';
+  if (lag !== null && lag > 1.4 && over <= 2){
+    total = Math.min(0.14, Math.max(0.04, 0.04 + (lag - 1.4) * 0.03));
+    kind = 'slow';
+    why = '准星平均落在靶后 ' + lag.toFixed(1) + '°（跟着吃力）→ 偏慢';
+  } else if (over >= 3 || (lag !== null && lag < -1.0)){
+    total = -Math.min(0.14, Math.max(0.04, 0.04 + Math.max(0, over - 3) * 0.02 + Math.max(0, -lag - 1.0) * 0.03));
+    kind = 'fast';
+    why = '过冲 ' + over + ' 次' + (lag !== null && lag < -0.6 ? '、准星领先靶 ' + Math.abs(lag).toFixed(1) + '°' : '') + '（容易冲过头）→ 偏快';
+  } else if (on >= 0.55){
+    why = '在靶率 ' + Math.round(on * 100) + '%，跟得稳 → 保持这个值';
+  } else {
+    why = '在靶率 ' + Math.round(on * 100) + '%、平均偏差 ' + m.err.toFixed(1) + '° → 数据没有明显偏向，保持；也可以再测一次';
+  }
+  let to = Math.round(v * (1 + total));
+  if (to === v && total !== 0) to = v + Math.sign(total);
+  const c = clampVal(item, to);
+  if (c !== null) to = c;
+  const pct = v ? Math.round((to - v) / v * 100) : 0;
+  const reasons = [];
+  if (kind !== 'mid') reasons.push(why + '，' + (total > 0 ? '加 ' : '减 ') + Math.abs(pct) + '%');
+  else reasons.push(why);
+  reasons.push('本次采集：滑动 ' + m.gestures + ' 次 · 拖动 ' + Math.round(m.dragPx) + 'px');
+  return {from:v, to:to, pct:pct, total:total, reasons:reasons, changed: to !== v};
+}
+
 function onFeedback(fb){
   if (!S.last) return;
   const s = S.last, it = ITEMS[s.itemId];
@@ -1060,12 +1188,12 @@ function renderSuggestion(){
     h += '<div class="sugsub">已写回「' + esc(it.name) + '」。可以再测一次验证，或接着调下一项。</div>';
     h += '<div class="sugacts"><button type="button" class="btn-primary" data-act="retest">再测一次</button><button type="button" class="btn-plain" data-act="next">下一项：' + esc(ITEMS[nextTestable(s.itemId)].name) + ' →</button></div>';
   } else if (!sug.changed){
-    h += '<div class="kicker">建议</div>';
+    h += '<div class="kicker">' + ((s.fb && s.fb !== 'auto') ? '建议（按手感纠偏）' : '建议（按采集数据）') + '</div>';
     h += '<div class="sugkeep">保持 <b>' + fmtVal(it, sug.from) + '</b> 不变</div>';
     h += '<ul class="sugwhy">' + sug.reasons.map(r => '<li>' + r + '</li>').join('') + '</ul>';
     h += '<div class="sugacts"><button type="button" class="btn-primary" data-act="next">就这个值 · 下一项 →</button></div>';
   } else {
-    h += '<div class="kicker">建议</div>';
+    h += '<div class="kicker">' + ((s.fb && s.fb !== 'auto') ? '建议（按手感纠偏）' : '建议（按采集数据）') + '</div>';
     h += '<div class="sugline"><span class="sugfrom">' + fmtVal(it, sug.from) + '</span><span class="sugarrow">→</span><span class="sugto">' + fmtVal(it, sug.to) + '</span><span class="sugpct">' + pctText(sug.pct) + '</span></div>';
     h += '<ul class="sugwhy">' + sug.reasons.map(r => '<li>' + r + '</li>').join('') + '</ul>';
     h += '<div class="sugacts"><button type="button" class="btn-primary" data-act="apply">采用建议 → ' + fmtVal(it, sug.to) + '</button><button type="button" class="btn-plain" data-act="dismiss">暂不改</button></div>';
@@ -1093,27 +1221,29 @@ function goNext(){
 function onSuggestClick(e){
   const b = e.target.closest('[data-act]');
   if (!b) return;
-  const act = b.dataset.act, s = S.last;
-  if (act === 'retest'){ startTest(); return; }
+  const act = b.dataset.act;
+  if (act === 'retest'){ beginTest(); return; }
   if (act === 'next'){ goNext(); return; }
+  if (act === 'apply'){ adoptSuggestion(); return; }
+  if (act === 'dismiss'){ E('suggestCard').hidden = true; }
+}
+
+function adoptSuggestion(){
+  const s = S.last;
   if (!s || !s.sug) return;
-  if (act === 'apply'){
-    const it = ITEMS[s.itemId];
-    const v = clampVal(it, s.sug.to);
-    if (v === null) return;
-    state.work[state.board][s.itemId] = v;
-    s.adopted = true;
-    save();
-    updateHeaderChip();
-    E('tvNum').textContent = fmtVal(it, v);
-    S.log.unshift({name: it.name, fromTxt: fmtVal(it, s.sug.from), toTxt: fmtVal(it, v)});
-    renderLog();
-    toast('已改为 ' + fmtVal(it, v));
-    renderSuggestion();
-    if (state.tab === 'values') renderValues();
-  } else if (act === 'dismiss'){
-    E('suggestCard').hidden = true;
-  }
+  const it = ITEMS[s.itemId];
+  const v = clampVal(it, s.sug.to);
+  if (v === null) return;
+  state.work[state.board][s.itemId] = v;
+  s.adopted = true;
+  save();
+  updateHeaderChip();
+  E('tvNum').textContent = fmtVal(it, v);
+  S.log.unshift({name: it.name, fromTxt: fmtVal(it, s.sug.from), toTxt: fmtVal(it, v)});
+  renderLog();
+  toast('已改为 ' + fmtVal(it, v));
+  if (Stage.open){ syncStageTop(); renderStageResult(); } else { renderSuggestion(); }
+  if (state.tab === 'values') renderValues();
 }
 
 /* ============================================================
@@ -1177,32 +1307,61 @@ function syncGyroUI(){
   if (GY.err) bits.push('错误 ' + GY.err);
   if (GY.events) bits.push('事件 ' + GY.events);
   E('gyroDiag').textContent = bits.join(' · ');
-  E('gyroHint').hidden = !(isWeChat() && !GY.got);
+  const help = gyroHelpText();
+  E('gyroHint').hidden = !help;
+  if (help) E('gyroHint').textContent = help;
+}
+
+function gyroHelpText(){
+  if (GY.got) return '';
+  if (isWeChat()) return '微信内置浏览器常拒绝陀螺仪权限：点右上角 ··· → 在浏览器打开本页，再点「启用手机陀螺仪」。';
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua);
+  const denied = GY.perm && GY.perm !== 'granted' && GY.perm !== '免申请';
+  if (denied){
+    return ios
+      ? '权限被拒：设置 → Safari 浏览器 → 滑到底 看「运动与健身」是否开启；之前点过「不允许」就清除该网站数据，或换 Chrome 打开再试。'
+      : '权限被拒：点地址栏左侧的 🔒 / ⓘ → 权限 → 把「运动传感器」设为允许，刷新页面再试（或换系统自带浏览器 / Edge）。';
+  }
+  if (GY.err && !GY.enabled){
+    return ios
+      ? '没收到数据：确认 设置 → Safari 浏览器 →「运动与健身」开启，关闭低电量模式后刷新重试。'
+      : '没收到数据：点地址栏左侧 🔒 / ⓘ → 权限 → 允许「运动传感器」后刷新；电脑没有陀螺仪。';
+  }
+  return '';
 }
 
 async function enableGyro(){
   GY.err = '';
   try{
     if (typeof DeviceOrientationEvent === 'undefined'){ GY.err = '无接口'; toast('这个浏览器没有陀螺仪接口'); syncGyroUI(); return; }
+    let granted = true;
     if (typeof DeviceOrientationEvent.requestPermission === 'function'){
-      const r = await DeviceOrientationEvent.requestPermission();
-      GY.perm = String(r);
-      if (r !== 'granted'){ toast('没有拿到陀螺仪权限（' + r + '）'); syncGyroUI(); return; }
+      try{
+        const r = await DeviceOrientationEvent.requestPermission();
+        GY.perm = String(r);
+        granted = (r === 'granted');
+      }catch(e){
+        GY.perm = '请求出错 ' + ((e && e.name) || '');
+        granted = false;
+      }
     } else if (!GY.perm){
       GY.perm = '免申请';
     }
+    // 即使权限没批，也先挂上监听试试——有些浏览器照样会给数据
     if (!GY.listening){
       window.addEventListener('deviceorientation', onOrient, true);
       GY.listening = true;
     }
     GY.enabled = true; GY.got = false; GY.events = 0;
+    if (!granted) toast('权限未授予（' + GY.perm + '）— 仍在尝试读取陀螺仪…');
     syncGyroUI();
     setTimeout(() => {
-      if (!GY.got && GY.enabled){
-        GY.enabled = false; GY.err = '2.5s无事件';
-        syncGyroUI();
-        toast('没收到陀螺仪数据（浏览器不给或设备没有）· 用触摸代替');
-      }
+      if (GY.got || !GY.enabled) return;
+      GY.enabled = false;
+      GY.err = granted ? '2.5s无事件' : '被拒且无事件';
+      syncGyroUI();
+      toast('没收到陀螺仪数据 · 看卡片下方的提示');
     }, 2500);
   }catch(e){
     GY.err = (e && (e.name || e.message)) ? String(e.name || e.message) : 'unknown';
@@ -1217,12 +1376,12 @@ async function enableGyro(){
 function resizeArena(){
   const c = T.canvas;
   if (!c) return;
-  const r = c.getBoundingClientRect();
-  if (!r.width) return;
+  const cw = c.clientWidth, ch = c.clientHeight;
+  if (!cw || !ch) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  T.dpr = dpr; T.W = r.width; T.H = r.height;
-  c.width = Math.round(r.width * dpr);
-  c.height = Math.round(r.height * dpr);
+  T.dpr = dpr; T.W = cw; T.H = ch;
+  c.width = Math.round(cw * dpr);
+  c.height = Math.round(ch * dpr);
   if (T.ctx) T.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (T.phase === 'idle' || T.phase === 'done') draw();
 }
@@ -1239,7 +1398,7 @@ function draw(){
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
-  const ppd = W / FOV;
+  const ppd = W / (W > H ? 70 : 50);
   const vx = T.view.x, vy = T.view.y;
 
   ctx.lineWidth = 1;
@@ -1364,6 +1523,131 @@ function drawIdle(){
 }
 
 /* ============================================================
+   横屏全屏测试台
+   ============================================================ */
+const Stage = {open:false, rot:false};
+
+function layoutStage(){
+  const w = window.innerWidth, h = window.innerHeight;
+  const box = E('stageBox');
+  if (w > h){
+    Stage.rot = false;
+    box.style.width = w + 'px'; box.style.height = h + 'px';
+    box.style.left = '0px'; box.style.top = '0px';
+    box.style.transform = 'none';
+  } else {
+    Stage.rot = true;
+    box.style.width = h + 'px'; box.style.height = w + 'px';
+    box.style.left = '50%'; box.style.top = '50%';
+    box.style.transform = 'translate(-50%,-50%) rotate(90deg)';
+  }
+}
+
+function syncStageTop(){
+  const id = state.target[state.board], it = ITEMS[id];
+  E('stName').textContent = it.name + (it.test.fire ? ' · 开火' : '');
+  E('stVal').textContent = fmtVal(it, state.work[state.board][id]);
+  $$('#stSpeed button').forEach(b => b.classList.toggle('on', b.dataset.speed === state.speed));
+}
+
+function openStage(){
+  if (Stage.open) return;
+  Stage.open = true;
+  E('stage').hidden = false;
+  document.documentElement.style.overflow = 'hidden';
+  layoutStage();
+  T.canvas = E('stArena');
+  T.ctx = T.canvas.getContext('2d');
+  syncStageTop();
+  resizeArena();
+  startTest();
+}
+
+function closeStage(){
+  if (!Stage.open) return;
+  if (T.phase === 'count' || T.phase === 'run') abortTest();
+  Stage.open = false;
+  E('stage').hidden = true;
+  document.documentElement.style.overflow = '';
+  T.canvas = E('arena');
+  T.ctx = T.canvas.getContext('2d');
+  resizeArena();
+  drawIdle();
+  if (S.last && S.last.sug){
+    renderResult(S.last.m);
+    renderSuggestion();
+    setTimeout(() => { try{ E('resultCard').scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }, 80);
+  }
+}
+
+function beginTest(){
+  if (T.phase === 'count' || T.phase === 'run') return;
+  if (!Stage.open) openStage(); else startTest();
+}
+
+function renderStageResult(){
+  const s = S.last;
+  const box = E('stResult');
+  if (!s || !s.sug){ box.hidden = true; return; }
+  const m = s.m, it = ITEMS[s.itemId], sug = s.sug;
+  const v = verdictOf(m);
+  let h = '<div class="st-result-in">';
+  h += '<div class="sr-head"><span class="sr-k">测试结果</span><span class="sr-name">' + esc(it.name) + '</span></div>';
+  h += '<div class="sr-stats">' +
+    '<div class="stat"><b>' + Math.round(m.onPct * 100) + '%</b><span>在靶率</span></div>' +
+    '<div class="stat"><b>' + m.err.toFixed(1) + '°</b><span>平均偏差</span></div>' +
+    '<div class="stat"><b>' + (m.lag === null ? '—' : ((m.lag > 0 ? '+' : '') + m.lag.toFixed(1) + '°')) + '</b><span>滞后</span></div>' +
+    '<div class="stat"><b>' + m.over + '</b><span>过冲</span></div>' +
+    '</div>';
+  h += '<div class="verdict sr-verdict ' + v[0] + '">' + v[1] + '</div>';
+  if (s.adopted){
+    h += '<div class="sr-sugwrap"><div class="sr-sugL"><div class="kicker">已采用</div>' +
+      '<div class="sugline"><span class="sugfrom">' + fmtVal(it, sug.from) + '</span><span class="sugarrow">→</span><span class="sugto">' + fmtVal(it, sug.to) + '</span><span class="sugpct">' + pctText(sug.pct) + '</span></div></div>' +
+      '<div class="sr-sugR"><button type="button" class="btn-primary" data-sact="retest">再测一次</button>' +
+      '<button type="button" class="btn-plain" data-sact="next">下一项：' + esc(ITEMS[nextTestable(s.itemId)].name) + ' →</button>' +
+      '<button type="button" class="btn-plain" data-sact="exit">退出</button></div></div>';
+  } else if (!sug.changed){
+    h += '<div class="sr-sugwrap"><div class="sr-sugL"><div class="kicker">建议（按采集数据）</div>' +
+      '<div class="sugkeep">保持 <b>' + fmtVal(it, sug.from) + '</b> 不变</div>' +
+      '<ul class="sr-why">' + sug.reasons.map(r => '<li>' + r + '</li>').join('') + '</ul></div>' +
+      '<div class="sr-sugR"><button type="button" class="btn-plain" data-sact="next">就这个值 · 下一项 →</button>' +
+      '<button type="button" class="btn-primary" data-sact="retest">再测一次</button>' +
+      '<button type="button" class="btn-plain" data-sact="exit">退出</button></div></div>';
+  } else {
+    h += '<div class="sr-sugwrap"><div class="sr-sugL"><div class="kicker">建议（按采集数据）</div>' +
+      '<div class="sugline"><span class="sugfrom">' + fmtVal(it, sug.from) + '</span><span class="sugarrow">→</span><span class="sugto">' + fmtVal(it, sug.to) + '</span><span class="sugpct">' + pctText(sug.pct) + '</span></div>' +
+      '<ul class="sr-why">' + sug.reasons.map(r => '<li>' + r + '</li>').join('') + '</ul></div>' +
+      '<div class="sr-sugR"><button type="button" class="btn-primary" data-sact="apply">采用建议 → ' + fmtVal(it, sug.to) + '</button>' +
+      '<button type="button" class="btn-plain" data-sact="retest">再测一次</button>' +
+      '<button type="button" class="btn-plain" data-sact="exit">退出</button></div></div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+  box.hidden = false;
+  E('stHint').textContent = '已出建议 · 可再测一次 / 采用 / 下一项';
+}
+
+function onStageResultClick(e){
+  const b = e.target.closest('[data-sact]');
+  if (!b) return;
+  const act = b.dataset.sact;
+  if (act === 'apply'){ adoptSuggestion(); }
+  else if (act === 'retest'){ startTest(); }
+  else if (act === 'exit'){ closeStage(); }
+  else if (act === 'next'){
+    const nid = nextTestable(state.target[state.board]);
+    setTarget(nid);
+    syncStageTop();
+    startTest();
+  }
+}
+
+function onViewportChange(){
+  if (Stage.open) layoutStage();
+  resizeArena();
+}
+
+/* ============================================================
    数值 tab
    ============================================================ */
 function pctOf(it, v){ return Math.max(0, Math.min(100, (v - it.min) / (it.max - it.min) * 100)); }
@@ -1413,6 +1697,7 @@ function commitValue(id, v, row, src){
   if (state.target[state.board] === id && it.board === state.board){
     E('tvNum').textContent = fmtVal(it, v);
   }
+  if (Stage.open) syncStageTop();
 }
 
 function bindValuesEvents(){
@@ -1589,14 +1874,20 @@ function bindEvents(){
   E('tvPlus').addEventListener('click', () => nudgeTarget(1));
   E('runBtn').addEventListener('click', () => {
     if (T.phase === 'count' || T.phase === 'run') abortTest();
-    else startTest();
+    else beginTest();
   });
   E('speedSeg').addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (!b) return;
-    state.speed = b.dataset.speed; save();
-    $$('#speedSeg button').forEach(x => x.classList.toggle('on', x === b));
+    if (b) setSpeed(b.dataset.speed);
   });
+  E('stSpeed').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) setSpeed(b.dataset.speed);
+  });
+  E('stExit').addEventListener('click', closeStage);
+  E('stMinus').addEventListener('click', () => nudgeTarget(-1));
+  E('stPlus').addEventListener('click', () => nudgeTarget(1));
+  E('stResult').addEventListener('click', onStageResultClick);
   E('fbBtns').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (b && S.last) onFeedback(b.dataset.fb);
@@ -1682,8 +1973,8 @@ function bindEvents(){
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && (T.phase === 'count' || T.phase === 'run')) abortTest();
   });
-  window.addEventListener('resize', resizeArena);
-  window.addEventListener('orientationchange', () => setTimeout(resizeArena, 200));
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 200));
 }
 
 /* ============================================================
@@ -1692,11 +1983,13 @@ function bindEvents(){
 function setupCanvas(){
   T.canvas = E('arena');
   T.ctx = T.canvas.getContext('2d');
-  T.canvas.addEventListener('pointerdown', onPtrDown);
-  T.canvas.addEventListener('pointermove', onPtrMove);
-  T.canvas.addEventListener('pointerup', onPtrUp);
-  T.canvas.addEventListener('pointercancel', onPtrUp);
-  T.canvas.addEventListener('contextmenu', e => e.preventDefault());
+  [E('arena'), E('stArena')].forEach(c => {
+    c.addEventListener('pointerdown', onPtrDown);
+    c.addEventListener('pointermove', onPtrMove);
+    c.addEventListener('pointerup', onPtrUp);
+    c.addEventListener('pointercancel', onPtrUp);
+    c.addEventListener('contextmenu', e => e.preventDefault());
+  });
 }
 
 function init(){
@@ -1722,6 +2015,12 @@ function init(){
     /* 桌面打开也不报错，布局限制在 520px 内 */
   }
 }
+
+window.__dt = function(){
+  return {ph:T.phase, t:T.t, tx:T.target.x, ty:T.target.y, vx:T.view.x, vy:T.view.y, w:T.W, h:T.H, rot:Stage.open && Stage.rot, open:Stage.open, f:T.frames||0, sens:T.sens};
+};
+window.__dt.auto = computeAutoSuggestion;
+window.__dt.verdict = verdictOf;
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
